@@ -864,9 +864,9 @@
          - scores: id (uuid/int), game (text), player_name (text), score (int), created_at (timestamp)
        ============================================================ */
     const supabaseConfig = {
-      SUPABASE_URL: 'https://iccacuhewpwkpbbtobnk.supabase.co/rest/v1/'
-      SUPABASE_ANON_KEY: 'sb_publishable_43C_a2_FHZnJJNrng-wZnQ_XgTXauN-'
-    };
+  SUPABASE_URL: 'https://iccacuhewpwkpbbtobnk.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_43C_a2_FHZnJJNrng-wZnQ_XgTXauN-'
+};
 
     let sbClient = null;
     if (supabaseConfig.SUPABASE_URL && supabaseConfig.SUPABASE_ANON_KEY && window.supabase) {
@@ -1251,6 +1251,76 @@ async function saveScore(game, score) {
   }
   updateLeaderboardUI();
   showToast(`Score ${score} saved for ${playerName}!`, '🏆');
+}
+    function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function renderWishes(wishes) {
+  const grid = document.getElementById('wishes-grid');
+  grid.innerHTML = '';
+  if (!wishes.length) {
+    grid.innerHTML = '<p class="col-span-full text-center text-gray-400 text-sm">No wishes yet. Be the first to write one for Zaul!</p>';
+    return;
+  }
+  wishes.forEach(w => {
+    const theme = WISH_THEMES.find(t => t.id === w.biome) || WISH_THEMES[0];
+    const card = document.createElement('div');
+    card.className = `biome-${theme.id} border-4 p-4 shadow-[0_6px_0_rgba(0,0,0,0.4)] flex flex-col justify-between min-h-[135px]`;
+    card.innerHTML = `
+      <p class="text-sm sm:text-base text-white leading-relaxed mb-4 rtl-support" dir="auto">${escapeHtml(w.message)}</p>
+      <div class="flex items-center justify-between pt-2 border-t border-white/15">
+        <span class="font-pixel text-[10px] text-[#facc15] rtl-support" dir="auto">${escapeHtml(w.name)}</span>
+        <span class="text-base" title="${theme.name}">${theme.icon}</span>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function updateLeaderboardUI() {
+  const scores = await fetchScores();
+  ['elytra', 'creeper', 'diamond'].forEach(game => {
+    const top3 = scores
+      .filter(s => s.game === game)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3);
+    document.getElementById(`lb-top-${game}`).innerHTML = top3.map((row, idx) => `
+      <div class="flex items-center justify-between bg-[#141418] border border-gray-700 px-3 py-2">
+        <span class="truncate"><strong class="text-[#facc15] mr-1">#${idx + 1}</strong> ${escapeHtml(row.player_name)}</span>
+        <span class="font-pixel text-[10px] text-[#4dd0e1]">${row.score}</span>
+      </div>
+    `).join('') || '<div class="text-xs text-gray-400">No scores yet!</div>';
+  });
+}
+
+function openLeaderboardModal() {
+  const m = document.getElementById('lb-modal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  renderModalLeaderboard(activeGame);
+}
+function closeLeaderboardModal() {
+  const m = document.getElementById('lb-modal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+async function renderModalLeaderboard(game) {
+  const scores = await fetchScores();
+  const filtered = scores
+    .filter(s => s.game === game)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 15);
+  document.getElementById('lb-modal-list').innerHTML = filtered.map((row, idx) => `
+    <div class="flex items-center justify-between bg-[#141418] border border-gray-700 px-4 py-2.5 text-sm">
+      <span><strong class="text-[#facc15] mr-2">#${idx + 1}</strong> ${escapeHtml(row.player_name)}</span>
+      <span class="font-pixel text-[11px] text-[#4dd0e1]">${row.score}</span>
+    </div>
+  `).join('') || '<div class="text-sm text-gray-400">No scores recorded yet.</div>';
 }
 
     /* ============================================================
