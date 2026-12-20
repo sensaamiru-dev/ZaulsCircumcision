@@ -1,11 +1,1726 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Our Special Day</title>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&family=Noto+Sans+Thaana&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css"></head><body>
-<nav><a href="index.html">Home</a><a href="index.html#about">About</a><a href="wishes.html">Wishes</a><a href="index.html#gallery">Gallery</a><a href="games.html">Game</a><a href="gift.html">Gift</a><a href="dhan.html">Dhan Foiy</a></nav>
-<header><p>Welcome to the special day of</p><h1><span data-t="name"></span><br><span data-t="title"></span></h1><p data-t="date"></p><a class="btn" href="#about">Start adventure</a></header><main>
-<section id="about"><h2>Meet our hero</h2><p data-t="about"></p></section>
-<section><h2>Send a gift</h2><a class="btn" href="gift.html">Open chest</a></section>
-<section><h2>Wishes</h2><div id="wish-list" class="grid" data-limit="4"></div><a class="btn" href="wishes.html">Write a wish</a></section>
-<section id="gallery"><h2>Gallery</h2><div id="gallery-grid" class="grid"></div></section>
-<section><h2>Game world</h2><a class="btn" href="games.html">Play Block Jump</a></section>
-<section><h2>Our plan</h2><ul id="plan"></ul></section>
-<section><h2>Visiting hours</h2><p data-t="date"></p><p data-t="time"></p><p data-t="place"></p><p>Bring your prayers and lovely selves.</p><br><a class="btn" id="map">Open map</a></section></main><footer>Made with love for <span data-t="name"></span></footer><script src="config.js"></script><script src="store.js"></script><script src="app.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zaul's Special Day — Minecraft Celebration</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Supabase JS v2 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Press Start 2P (pixel headings) + VT323 & Quicksand (body & RTL-friendly) + Noto Sans Thaana (Dhivehi) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;600;700&family=Press+Start+2P&family=Quicksand:wght@500;600;700&family=VT323&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ============================================================
+       MINECRAFT DESIGN TOKENS & PIXEL AESTHETICS
+       ============================================================ */
+    :root {
+      --grass: #5b9b34;
+      --grass-dark: #3d6b22;
+      --grass-light: #7cc449;
+      --dirt: #6b4b2a;
+      --dirt-dark: #4a331d;
+      --dirt-light: #8c663e;
+      --stone: #7f7f7f;
+      --stone-dark: #444444;
+      --stone-light: #a8a8a8;
+      --diamond: #4dd0e1;
+      --gold: #facc15;
+      --obsidian: #141418;
+      --obsidian-light: #23232c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Quicksand', 'Noto Sans Thaana', sans-serif;
+      background-color: #141418;
+      color: #f3f4f6;
+      overflow-x: hidden;
+      background-image:
+        radial-gradient(rgba(91, 155, 52, 0.14) 1px, transparent 1px),
+        linear-gradient(180deg, #1b2838 0%, #141418 40%, #1c1917 100%);
+      background-size: 24px 24px, 100% 100%;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+      line-height: 1.45;
+    }
+
+    .font-vt {
+      font-family: 'VT323', monospace;
+      letter-spacing: 0.5px;
+    }
+
+    .rtl-support {
+      font-family: 'Quicksand', 'Noto Sans Thaana', sans-serif;
+      unicode-bidi: plaintext;
+    }
+
+    /* Beveled 3D Minecraft Block Borders */
+    .mc-panel {
+      background-color: #24242d;
+      border: 4px solid #0e0e12;
+      box-shadow:
+        inset 4px 4px 0px rgba(255, 255, 255, 0.12),
+        inset -4px -4px 0px rgba(0, 0, 0, 0.55),
+        0 8px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .mc-grass-panel {
+      background-color: var(--dirt);
+      border-top: 14px solid var(--grass);
+      border-left: 4px solid #0e0e12;
+      border-right: 4px solid #0e0e12;
+      border-bottom: 4px solid #0e0e12;
+      box-shadow:
+        inset 0 4px 0 var(--grass-light),
+        inset 4px 0 0 rgba(255, 255, 255, 0.12),
+        inset -4px -4px 0 var(--dirt-dark),
+        0 10px 0 rgba(0, 0, 0, 0.4);
+    }
+
+    .mc-stone-card {
+      background-color: #363640;
+      border: 4px solid #101014;
+      box-shadow:
+        inset 4px 4px 0 rgba(255, 255, 255, 0.14),
+        inset -4px -4px 0 rgba(0, 0, 0, 0.45),
+        0 6px 0 rgba(0, 0, 0, 0.35);
+    }
+
+    .mc-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.72rem;
+      padding: 0.85rem 1.2rem;
+      border: 3px solid #0d0d10;
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      text-transform: uppercase;
+      user-select: none;
+    }
+
+    .mc-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .mc-btn:active {
+      transform: translateY(3px);
+    }
+
+    .mc-btn-green {
+      background: linear-gradient(180deg, #6cb63e 0%, #4e8c28 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 3px 3px 0 #8ee059,
+        inset -3px -3px 0 #315a18,
+        0 5px 0 #1f3910;
+    }
+
+    .mc-btn-diamond {
+      background: linear-gradient(180deg, #5be3f5 0%, #27a7b8 100%);
+      color: #0b2428;
+      box-shadow:
+        inset 3px 3px 0 #a3f5ff,
+        inset -3px -3px 0 #196d78,
+        0 5px 0 #0e4148;
+    }
+
+    .mc-btn-gold {
+      background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
+      color: #2b1d02;
+      box-shadow:
+        inset 3px 3px 0 #fef08a,
+        inset -3px -3px 0 #a16207,
+        0 5px 0 #683e04;
+    }
+
+    .mc-btn-stone {
+      background: linear-gradient(180deg, #8e8e96 0%, #63636b 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 3px 3px 0 #babac2,
+        inset -3px -3px 0 #3e3e45,
+        0 5px 0 #26262b;
+    }
+
+    .mc-input {
+      background-color: #141418;
+      border: 3px solid #0b0b0e;
+      box-shadow:
+        inset 3px 3px 0 rgba(0, 0, 0, 0.7),
+        inset -2px -2px 0 rgba(255, 255, 255, 0.08);
+      color: #f9fafb;
+    }
+
+    .mc-input:focus {
+      outline: none;
+      border-color: var(--diamond);
+    }
+
+    /* Pixel Sky Clouds & Floating Particles */
+    .pixel-cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow:
+        0 6px 0 rgba(0, 0, 0, 0.18),
+        inset 0 4px 0 rgba(255, 255, 255, 0.28);
+      animation: drift 42s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes drift {
+      from { transform: translateX(-180px); }
+      to { transform: translateX(calc(100vw + 220px)); }
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .float-slow {
+      animation: floatSlow 3.6s ease-in-out infinite;
+    }
+
+    /* Biome Wish Card Themes */
+    .biome-emerald {
+      background: linear-gradient(160deg, #214e2a 0%, #16331c 100%);
+      border-color: #5b9b34;
+    }
+    .biome-diamond {
+      background: linear-gradient(160deg, #164454 0%, #102a36 100%);
+      border-color: #4dd0e1;
+    }
+    .biome-nether {
+      background: linear-gradient(160deg, #5e3b0f 0%, #382107 100%);
+      border-color: #facc15;
+    }
+    .biome-cherry {
+      background: linear-gradient(160deg, #6b2847 0%, #3f152a 100%);
+      border-color: #f9a8d4;
+    }
+    .biome-amethyst {
+      background: linear-gradient(160deg, #3e2559 0%, #261638 100%);
+      border-color: #c084fc;
+    }
+    .biome-redstone {
+      background: linear-gradient(160deg, #5e1717 0%, #360b0b 100%);
+      border-color: #ef4444;
+    }
+
+    /* Enchanted Scroll / Crafting Book Modal Frame */
+    .mc-scroll-panel {
+      background: linear-gradient(180deg, #3a2a1a 0%, #241a10 100%);
+      border: 6px solid #0e0e12;
+      box-shadow:
+        inset 4px 4px 0 #6e5236,
+        inset -4px -4px 0 #140e09,
+        0 12px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    /* Canvas crisp pixel feel */
+    canvas.game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      user-select: none;
+      background-color: #0e1726;
+    }
+
+    /* Subtle pixel scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #141418;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #4b5563;
+      border: 2px solid #141418;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #5b9b34;
+    }
+
+    /* Toast notification */
+    #toast {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- ============================================================
+       CUSTOMIZABLE CONFIG COMMENT FOR GITHUB PAGES & SUPABASE
+       Scroll down to the <script> tag and edit `SITE_CONFIG` and
+       `supabaseConfig` to customize:
+         1. Child's name, age, date, bio, and traits
+         2. Bank transfer / gift details
+         3. Visiting hours, location & Google Maps link
+         4. Gallery photos (replace SVG data with real photo URLs)
+         5. SUPABASE_URL & SUPABASE_ANON_KEY
+       ============================================================ -->
+
+  <!-- Toast Message Box (Replaces alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[100] opacity-0 translate-y-4 pointer-events-none">
+    <div class="mc-panel px-4 py-3 border-emerald-500 flex items-center gap-3 text-sm font-semibold">
+      <span id="toast-icon" class="text-lg">💎</span>
+      <span id="toast-text">Saved!</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       1. NAVBAR
+       ============================================================ -->
+  <header class="sticky top-0 z-50 bg-[#141418]/95 backdrop-blur border-b-4 border-[#0b0b0e] shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <!-- Brand Logo -->
+      <a href="#home" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 border-2 border-[#0b0b0e] shadow-inner flex items-center justify-center bg-[#5b9b34] overflow-hidden">
+          <!-- Pixel Steve-inspired mini avatar SVG -->
+          <svg viewBox="0 0 16 16" class="w-9 h-9" shape-rendering="crispEdges">
+            <rect width="16" height="16" fill="#5b9b34" />
+            <rect x="2" y="2" width="12" height="12" fill="#e0a97d" />
+            <rect x="2" y="2" width="12" height="4" fill="#4a2e16" />
+            <rect x="2" y="6" width="2" height="2" fill="#4a2e16" />
+            <rect x="12" y="6" width="2" height="2" fill="#4a2e16" />
+            <rect x="4" y="8" width="2" height="2" fill="#ffffff" />
+            <rect x="5" y="8" width="1" height="2" fill="#3b4fa8" />
+            <rect x="10" y="8" width="2" height="2" fill="#ffffff" />
+            <rect x="10" y="8" width="1" height="2" fill="#3b4fa8" />
+            <rect x="6" y="11" width="4" height="2" fill="#b06d4c" />
+          </svg>
+        </div>
+        <div>
+          <span id="nav-brand-name" class="font-pixel text-xs sm:text-sm text-[#facc15] block tracking-wide">Zaul's Day</span>
+          <span class="font-vt text-base text-[#4dd0e1] block -mt-1">OVERWORLD EDITION</span>
+        </div>
+      </a>
+
+      <!-- Desktop Nav Links (No Dhan Foiy) -->
+      <nav class="hidden lg:flex items-center gap-5 font-pixel text-[10px] text-gray-200">
+        <a href="#home" class="hover:text-[#7cc449] transition-colors py-2">Home</a>
+        <a href="#about" class="hover:text-[#7cc449] transition-colors py-2">About</a>
+        <a href="#wishes" class="hover:text-[#7cc449] transition-colors py-2">Wishes</a>
+        <a href="#gallery" class="hover:text-[#7cc449] transition-colors py-2">Gallery</a>
+        <a href="#games" class="hover:text-[#7cc449] transition-colors py-2">Games</a>
+        <a href="#gift" class="hover:text-[#facc15] transition-colors py-2">Gift</a>
+        <a href="#plan" class="hover:text-[#4dd0e1] transition-colors py-2">Plan &amp; Visit</a>
+      </nav>
+
+      <!-- Mobile Hamburger Button -->
+      <button id="mobile-menu-btn" aria-label="Toggle Menu" class="lg:hidden mc-btn mc-btn-stone !px-3 !py-2">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="square" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Dropdown Menu -->
+    <div id="mobile-menu" class="hidden lg:hidden bg-[#1e1e26] border-t-4 border-[#0b0b0e] px-4 py-4">
+      <div class="flex flex-col gap-3 font-pixel text-[11px]">
+        <a href="#home" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#5b9b34] transition-colors">Home</a>
+        <a href="#about" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#5b9b34] transition-colors">About</a>
+        <a href="#wishes" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#5b9b34] transition-colors">Wishes</a>
+        <a href="#gallery" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#5b9b34] transition-colors">Gallery</a>
+        <a href="#games" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#5b9b34] transition-colors">Games</a>
+        <a href="#gift" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#eab308] hover:text-black transition-colors">Gift</a>
+        <a href="#plan" class="mobile-nav-link py-2 px-3 bg-[#2a2a35] hover:bg-[#4dd0e1] hover:text-black transition-colors">Plan &amp; Visit</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       2. HERO SECTION (#home)
+       ============================================================ -->
+  <section id="home" class="relative overflow-hidden py-16 sm:py-24 px-4 border-b-8 border-[#5b9b34]"
+    style="background: linear-gradient(180deg, #1b4d7a 0%, #2d709e 42%, #1d3549 85%, #141418 100%);">
+    <!-- Floating Pixel Clouds -->
+    <div class="pixel-cloud w-36 h-10 top-10 left-0" style="animation-delay: 0s;"></div>
+    <div class="pixel-cloud w-52 h-12 top-24 left-0" style="animation-delay: -16s; animation-duration: 55s;"></div>
+    <div class="pixel-cloud w-28 h-8 top-44 left-0" style="animation-delay: -8s; animation-duration: 36s;"></div>
+
+    <div class="relative z-10 max-w-5xl mx-auto text-center">
+      <!-- Minecraft HUD Hearts & Stars -->
+      <div class="inline-flex items-center gap-2 bg-[#141418]/80 px-4 py-2 border-2 border-[#0b0b0e] mb-6">
+        <span class="text-red-500 text-lg leading-none" aria-hidden="true">❤❤❤</span>
+        <span class="font-pixel text-[10px] text-[#facc15] tracking-wider">NEW ADVENTURE UNLOCKED!</span>
+        <span class="text-red-500 text-lg leading-none" aria-hidden="true">❤❤❤</span>
+      </div>
+
+      <h1 id="hero-title" class="font-pixel text-xl sm:text-3xl md:text-4xl text-white drop-shadow-[0_4px_0_rgba(0,0,0,0.8)] mb-5 leading-relaxed">
+        Welcome to Zaul's Special Day!
+      </h1>
+
+      <p id="hero-subtitle" class="max-w-2xl mx-auto text-base sm:text-lg text-sky-100 font-semibold mb-7 drop-shadow-[0_2px_0_rgba(0,0,0,0.6)]">
+        Leveling up in courage, faith, and joy! Join us as we celebrate Zaul Hussain Saamir's circumcision milestone in our Overworld.
+      </p>
+
+      <!-- Save the Date Pixel Badge -->
+      <div class="inline-flex flex-wrap items-center justify-center gap-3 bg-[#facc15] text-[#2b1d02] border-4 border-[#0e0e12] shadow-[0_6px_0_rgba(0,0,0,0.45)] px-5 py-3 mb-6 float-slow">
+        <span class="font-pixel text-[10px] sm:text-xs">📅 SAVE THE DATE:</span>
+        <span id="hero-date" class="font-pixel text-[10px] sm:text-xs font-bold">Wednesday, December 23, 2026</span>
+      </div>
+
+      <!-- Live Countdown Timer to Wednesday, Dec 23, 2026 -->
+      <div id="countdown-box" class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-8">
+        <div class="mc-panel px-3 py-2 min-w-[70px] border-[#5b9b34]">
+          <div id="cd-days" class="font-pixel text-sm sm:text-lg text-[#7cc449]">00</div>
+          <div class="font-vt text-sm text-gray-300">DAYS</div>
+        </div>
+        <div class="mc-panel px-3 py-2 min-w-[70px] border-[#4dd0e1]">
+          <div id="cd-hours" class="font-pixel text-sm sm:text-lg text-[#4dd0e1]">00</div>
+          <div class="font-vt text-sm text-gray-300">HRS</div>
+        </div>
+        <div class="mc-panel px-3 py-2 min-w-[70px] border-[#facc15]">
+          <div id="cd-mins" class="font-pixel text-sm sm:text-lg text-[#facc15]">00</div>
+          <div class="font-vt text-sm text-gray-300">MIN</div>
+        </div>
+        <div class="mc-panel px-3 py-2 min-w-[70px] border-[#c084fc]">
+          <div id="cd-secs" class="font-pixel text-sm sm:text-lg text-[#c084fc]">00</div>
+          <div class="font-vt text-sm text-gray-300">SEC</div>
+        </div>
+      </div>
+
+      <!-- Primary CTAs -->
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <a href="#about" class="mc-btn mc-btn-green">👤 Meet Zaul</a>
+        <button onclick="openWishModal()" class="mc-btn mc-btn-diamond">💌 Send a Wish</button>
+        <button onclick="openGiftModal()" class="mc-btn mc-btn-gold">🎁 Send a Gift</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       3. GIFT BANNER (#gift)
+       ============================================================ -->
+  <section id="gift" class="py-10 px-4 max-w-5xl mx-auto -mt-8 relative z-20">
+    <div class="mc-grass-panel p-6 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="flex items-center gap-5 text-center md:text-left flex-col md:flex-row">
+        <!-- Pixel Chest SVG -->
+        <div class="w-16 h-16 shrink-0 flex items-center justify-center bg-[#3a2514] border-4 border-[#0e0e12] p-1">
+          <svg viewBox="0 0 16 16" class="w-12 h-12" shape-rendering="crispEdges">
+            <rect width="16" height="16" fill="#0e0e12" />
+            <rect x="1" y="2" width="14" height="5" fill="#b5762c" />
+            <rect x="1" y="7" width="14" height="8" fill="#8f5b20" />
+            <rect x="1" y="6" width="14" height="2" fill="#2b1b0e" />
+            <rect x="6" y="5" width="4" height="4" fill="#d9d9d9" />
+            <rect x="7" y="6" width="2" height="2" fill="#52525b" />
+            <rect x="2" y="3" width="12" height="1" fill="#d69442" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="font-pixel text-sm sm:text-base text-[#facc15] mb-2">Want to send a gift?</h2>
+          <p class="text-amber-100 text-sm sm:text-base max-w-xl">
+            Your prayers and love are the greatest treasure in our chest! If you wish to send a little gift or blessing, click to open our chest details.
+          </p>
+        </div>
+      </div>
+      <button onclick="openGiftModal()" class="mc-btn mc-btn-gold shrink-0">
+        Open Gift Chest
+      </button>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       4. ABOUT SECTION (#about)
+       ============================================================ -->
+  <section id="about" class="py-16 px-4 max-w-5xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="font-pixel text-[10px] text-[#4dd0e1] uppercase tracking-widest">Character Profile</span>
+      <h2 class="font-pixel text-lg sm:text-2xl text-white mt-2">Meet Zaul</h2>
+    </div>
+
+    <div class="mc-panel p-6 sm:p-10 grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+      <!-- Pixel Avatar Frame -->
+      <div class="md:col-span-5 flex flex-col items-center">
+        <div class="w-48 h-48 sm:w-56 sm:h-56 bg-[#1b2838] border-4 border-[#5b9b34] shadow-[0_8px_0_rgba(0,0,0,0.5)] p-3 flex items-center justify-center">
+          <svg viewBox="0 0 24 24" class="w-full h-full" shape-rendering="crispEdges">
+            <rect width="24" height="24" fill="#234e6e" />
+            <rect y="18" width="24" height="6" fill="#5b9b34" />
+            <rect y="20" width="24" height="4" fill="#6b4b2a" />
+            <!-- Body -->
+            <rect x="6" y="13" width="12" height="7" fill="#00a8a8" />
+            <rect x="4" y="13" width="2" height="6" fill="#e0a97d" />
+            <rect x="18" y="13" width="2" height="6" fill="#e0a97d" />
+            <!-- Head -->
+            <rect x="7" y="4" width="10" height="9" fill="#e0a97d" />
+            <rect x="7" y="4" width="10" height="3" fill="#4a2e16" />
+            <rect x="7" y="7" width="1" height="1" fill="#4a2e16" />
+            <rect x="16" y="7" width="1" height="1" fill="#4a2e16" />
+            <!-- Eyes -->
+            <rect x="9" y="8" width="2" height="2" fill="#ffffff" />
+            <rect x="10" y="8" width="1" height="2" fill="#3b4fa8" />
+            <rect x="13" y="8" width="2" height="2" fill="#ffffff" />
+            <rect x="13" y="8" width="1" height="2" fill="#3b4fa8" />
+            <!-- Smile -->
+            <rect x="10" y="11" width="4" height="1" fill="#9c5a3c" />
+            <!-- Golden Crown -->
+            <rect x="7" y="2" width="10" height="2" fill="#facc15" />
+            <rect x="7" y="1" width="2" height="1" fill="#facc15" />
+            <rect x="11" y="1" width="2" height="1" fill="#facc15" />
+            <rect x="15" y="1" width="2" height="1" fill="#facc15" />
+          </svg>
+        </div>
+        <div class="mt-4 inline-flex items-center gap-2 bg-[#141418] border-2 border-[#facc15] px-4 py-1.5 font-pixel text-[10px] text-[#facc15]">
+          <span id="about-age">LVL 8 YEARS OLD</span>
+        </div>
+      </div>
+
+      <!-- Bio & Minecraft Trait Badges -->
+      <div class="md:col-span-7 text-center md:text-left">
+        <h3 id="about-name" class="font-pixel text-base sm:text-xl text-[#7cc449] mb-4">Zaul Hussain Saamir</h3>
+        <p id="about-bio" class="text-gray-200 text-base sm:text-lg leading-relaxed mb-6">
+          Curious, kind, and always ready for a new Minecraft build! Whether he is exploring caves, playing football, or making everyone laugh at home, our 8-year-old hero Zaul brings endless light into our lives. Thank you for joining us in celebrating his special milestone on Wednesday, December 23, 2026!
+        </p>
+
+        <div class="flex flex-wrap gap-3 justify-center md:justify-start">
+          <span class="px-3 py-2 bg-[#233d1a] border-2 border-[#5b9b34] font-pixel text-[10px] text-[#a6eb7a]">
+            ★ Little Explorer
+          </span>
+          <span class="px-3 py-2 bg-[#473808] border-2 border-[#facc15] font-pixel text-[10px] text-[#fde047]">
+            ☀ Bright Smile
+          </span>
+          <span class="px-3 py-2 bg-[#4a1b24] border-2 border-[#f43f5e] font-pixel text-[10px] text-[#fda4af]">
+            ♡ Big Heart
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       5. WISHES SECTION (#wishes)
+       ============================================================ -->
+  <section id="wishes" class="py-16 px-4 max-w-6xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="font-pixel text-[10px] text-[#facc15] uppercase tracking-widest">Book &amp; Quill</span>
+      <h2 class="font-pixel text-lg sm:text-2xl text-white mt-2">Wishes for Zaul</h2>
+      <p class="text-gray-300 mt-2 text-sm sm:text-base max-w-xl mx-auto">
+        Leave a blessing in English or Dhivehi (ދިވެހި)! Pick a Minecraft biome theme and preview your enchanted wish card before posting.
+      </p>
+      <div class="mt-5">
+        <button onclick="openWishModal()" class="mc-btn mc-btn-green">
+          ✍️ Write a Wish for Zaul
+        </button>
+      </div>
+    </div>
+
+    <!-- Wishes Wall Grid -->
+    <div id="wishes-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- ============================================================
+       6. GALLERY SECTION (#gallery)
+       ============================================================ -->
+  <section id="gallery" class="py-16 px-4 max-w-6xl mx-auto">
+    <div class="text-center mb-8">
+      <span class="font-pixel text-[10px] text-[#7cc449] uppercase tracking-widest">Item Frames</span>
+      <h2 class="font-pixel text-lg sm:text-2xl text-white mt-2">Zaul's Gallery</h2>
+      <p class="text-gray-300 mt-2 text-sm">Click any frame to view full size.</p>
+      <div class="mt-4">
+        <label for="gallery-upload-input" class="mc-btn mc-btn-diamond !text-[10px] !py-2.5 !px-4 cursor-pointer">
+          + Add Photos (Preview)
+        </label>
+        <input id="gallery-upload-input" type="file" accept="image/*" multiple class="hidden" />
+      </div>
+    </div>
+
+    <div id="gallery-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <!-- Populated by JS -->
+    </div>
+  </section>
+
+  <!-- ============================================================
+       7. GAME WORLD & LEADERBOARD (#games)
+       ============================================================ -->
+  <section id="games" class="py-16 px-4 max-w-6xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="font-pixel text-[10px] text-[#4dd0e1] uppercase tracking-widest">Arcade Biome</span>
+      <h2 class="font-pixel text-lg sm:text-2xl text-white mt-2">Game World &amp; Leaderboard</h2>
+      <p class="text-gray-300 mt-2 text-sm sm:text-base">
+        Play 3 Minecraft-themed mini-games right on your phone or laptop!
+      </p>
+    </div>
+
+    <!-- Player Name Bar -->
+    <div class="mc-panel p-4 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3 w-full sm:w-auto">
+        <span class="font-pixel text-[10px] text-[#facc15] shrink-0">PLAYER:</span>
+        <input id="player-name-input" type="text" maxlength="20" placeholder="Enter your name"
+          class="mc-input px-3 py-2 text-sm w-full sm:w-56" />
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="openLeaderboardModal()" class="mc-btn mc-btn-gold !text-[10px] !py-2.5 !px-3">
+          🏆 Full Leaderboard
+        </button>
+      </div>
+    </div>
+
+    <!-- Game Selector Tabs -->
+    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-5">
+      <button onclick="selectGame('elytra')" id="tab-elytra" class="mc-btn mc-btn-green !text-[9px] sm:!text-[11px] !px-2 !py-3">
+        🕊️ Elytra Fly
+      </button>
+      <button onclick="selectGame('creeper')" id="tab-creeper" class="mc-btn mc-btn-stone !text-[9px] sm:!text-[11px] !px-2 !py-3">
+        💥 Creeper Run
+      </button>
+      <button onclick="selectGame('diamond')" id="tab-diamond" class="mc-btn mc-btn-stone !text-[9px] sm:!text-[11px] !px-2 !py-3">
+        💎 Diamond Slice
+      </button>
+    </div>
+
+    <!-- Active Game Canvas Frame -->
+    <div class="mc-panel p-3 sm:p-4 mb-8">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <div>
+          <h3 id="game-title" class="font-pixel text-xs sm:text-sm text-[#4dd0e1]">Elytra Fly</h3>
+          <p id="game-instructions" class="text-xs text-gray-300 mt-1">Tap screen or press Space to fly through the emerald pillars!</p>
+        </div>
+        <div class="text-right">
+          <div class="font-pixel text-[10px] text-gray-400">SCORE</div>
+          <div id="game-score" class="font-pixel text-base sm:text-xl text-[#facc15]">0</div>
+        </div>
+      </div>
+
+      <div class="relative w-full h-[340px] sm:h-[380px] border-4 border-[#0b0b0e] bg-[#0e1726] overflow-hidden">
+        <canvas id="game-canvas" class="game-canvas"></canvas>
+
+        <!-- Start / Game Over Overlay -->
+        <div id="game-overlay" class="absolute inset-0 bg-[#141418]/75 flex flex-col items-center justify-center p-4 text-center">
+          <h4 id="overlay-title" class="font-pixel text-base sm:text-xl text-[#facc15] mb-3">Ready to Fly?</h4>
+          <p id="overlay-sub" class="text-sm text-gray-200 mb-5 max-w-sm">Tap or press Space to dodge the obsidian &amp; emerald pillars.</p>
+          <button onclick="startActiveGame()" class="mc-btn mc-btn-green">▶ Start Game</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Top 3 Leaderboard Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <div class="mc-stone-card p-4">
+        <h4 class="font-pixel text-[11px] text-[#7cc449] mb-3 flex items-center justify-between">
+          <span>🕊️ Elytra Fly</span>
+          <span class="text-[#facc15]">TOP 3</span>
+        </h4>
+        <div id="lb-top-elytra" class="space-y-2 text-sm"></div>
+      </div>
+
+      <div class="mc-stone-card p-4">
+        <h4 class="font-pixel text-[11px] text-[#4dd0e1] mb-3 flex items-center justify-between">
+          <span>💥 Creeper Run</span>
+          <span class="text-[#facc15]">TOP 3</span>
+        </h4>
+        <div id="lb-top-creeper" class="space-y-2 text-sm"></div>
+      </div>
+
+      <div class="mc-stone-card p-4">
+        <h4 class="font-pixel text-[11px] text-[#c084fc] mb-3 flex items-center justify-between">
+          <span>💎 Diamond Slice</span>
+          <span class="text-[#facc15]">TOP 3</span>
+        </h4>
+        <div id="lb-top-diamond" class="space-y-2 text-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       8. CELEBRATION PLAN / TIMELINE (#plan) — NO Dhan Foiy
+       ============================================================ -->
+  <section id="plan" class="py-16 px-4 max-w-5xl mx-auto">
+    <div class="text-center mb-10">
+      <span class="font-pixel text-[10px] text-[#facc15] uppercase tracking-widest">Quest Log</span>
+      <h2 class="font-pixel text-lg sm:text-2xl text-white mt-2">Celebration Plan</h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="mc-stone-card p-6 relative">
+        <div class="inline-block bg-[#4dd0e1] text-[#0c272c] font-pixel text-[10px] px-3 py-1 border-2 border-[#0b0b0e] mb-4">
+          STEP 1
+        </div>
+        <h3 class="font-pixel text-xs sm:text-sm text-white mb-2">Preparation &amp; Prep</h3>
+        <p class="font-vt text-lg text-[#facc15] mb-2">Tue, Dec 22, 2026</p>
+        <p class="text-sm text-gray-300 leading-relaxed">
+          Getting Zaul ready with lots of prayers, hugs, and his favorite Minecraft treats before the big day.
+        </p>
+      </div>
+
+      <div class="mc-stone-card p-6 relative border-[#5b9b34]">
+        <div class="inline-block bg-[#5b9b34] text-white font-pixel text-[10px] px-3 py-1 border-2 border-[#0b0b0e] mb-4">
+          STEP 2
+        </div>
+        <h3 class="font-pixel text-xs sm:text-sm text-white mb-2">Circumcision Day</h3>
+        <p class="font-vt text-lg text-[#facc15] mb-2">Wed, Dec 23, 2026</p>
+        <p class="text-sm text-gray-300 leading-relaxed">
+          The big milestone quest! Morning procedure followed by rest, family prayers, and warm smiles for Zaul.
+        </p>
+      </div>
+
+      <div class="mc-stone-card p-6 relative">
+        <div class="inline-block bg-[#facc15] text-[#2b1d02] font-pixel text-[10px] px-3 py-1 border-2 border-[#0b0b0e] mb-4">
+          STEP 3
+        </div>
+        <h3 class="font-pixel text-xs sm:text-sm text-white mb-2">Recovery &amp; Feast</h3>
+        <p class="font-vt text-lg text-[#facc15] mb-2">Dec 24 – 27, 2026</p>
+        <p class="text-sm text-gray-300 leading-relaxed">
+          Cozy recovery at home with visitors welcome during visiting hours. Come say hello and share your blessings!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       9. VISITING HOURS & LOCATION (#visit)
+       ============================================================ -->
+  <section id="visit" class="py-12 px-4 max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="mc-panel p-6 text-center">
+        <div class="text-3xl mb-3">🕒</div>
+        <h3 class="font-pixel text-xs text-[#7cc449] mb-2">When to Visit</h3>
+        <p id="visit-hours" class="text-sm text-gray-200 leading-relaxed">
+          Daily: 10:00 AM – 12:00 PM<br />&amp; 4:00 PM – 9:00 PM
+        </p>
+      </div>
+
+      <div class="mc-panel p-6 text-center">
+        <div class="text-3xl mb-3">📍</div>
+        <h3 class="font-pixel text-xs text-[#4dd0e1] mb-2">Where</h3>
+        <p id="visit-address" class="text-sm text-gray-200 mb-3">
+          Our Home, Raa Atoll, Maldives
+        </p>
+        <a id="visit-map-link" href="https://maps.google.com/?q=Raa+Atoll,Maldives" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 font-pixel text-[10px] text-[#facc15] hover:underline">
+          Open Map ↗
+        </a>
+      </div>
+
+      <div class="mc-panel p-6 text-center">
+        <div class="text-3xl mb-3">🤲</div>
+        <h3 class="font-pixel text-xs text-[#facc15] mb-2">What to Bring</h3>
+        <p class="text-sm text-gray-200 leading-relaxed">
+          Your lovely selves &amp; heartfelt prayers for our little hero!
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       10. FOOTER
+       ============================================================ -->
+  <footer class="mt-12 py-8 px-4 border-t-8 border-[#5b9b34] bg-[#0e0e12] text-center">
+    <p class="font-pixel text-[10px] sm:text-xs text-[#7cc449] mb-2">
+      Made with love for Zaul's special day
+    </p>
+    <p class="text-xs text-gray-400">
+      Zaul Hussain Saamir • Wednesday, December 23, 2026
+    </p>
+  </footer>
+
+  <!-- ============================================================
+       MODAL 0: MINECRAFT "SEND A WISH" ENCHANTED BOOK MODAL
+       ============================================================ -->
+  <div id="wish-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/85 p-4 overflow-y-auto" onclick="closeWishModal()">
+    <div class="mc-scroll-panel max-w-2xl w-full p-5 sm:p-7 relative my-auto" onclick="event.stopPropagation()">
+      <button onclick="closeWishModal()" aria-label="Close Wish Modal"
+        class="absolute top-3 right-3 mc-btn mc-btn-stone !px-2.5 !py-1.5 !text-[10px]">✕</button>
+
+      <div class="mb-5">
+        <span class="font-pixel text-[9px] text-[#facc15] uppercase tracking-widest">Crafting Book &amp; Quill</span>
+        <h3 class="font-pixel text-sm sm:text-base text-white mt-1">Send a Wish for Zaul</h3>
+      </div>
+
+      <form id="wish-form" class="space-y-4">
+        <div>
+          <label for="wish-name" class="block font-pixel text-[10px] text-amber-200 mb-2">Your Name</label>
+          <input id="wish-name" type="text" required maxlength="40" placeholder="e.g., Aunt Aisha"
+            class="w-full mc-input px-3 py-2.5 text-sm rtl-support" />
+        </div>
+
+        <div>
+          <label class="block font-pixel text-[10px] text-amber-200 mb-2">Choose Biome Card Theme</label>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="biome-picker">
+            <!-- Populated by JS from WISH_THEMES -->
+          </div>
+        </div>
+
+        <div>
+          <label for="wish-message" class="block font-pixel text-[10px] text-amber-200 mb-2">Your Blessing / Message (English / ދިވެހި)</label>
+          <textarea id="wish-message" rows="3" required maxlength="320" placeholder="Wishing Zaul a speedy recovery and a lifetime of blessings!"
+            class="w-full mc-input px-3 py-2.5 text-sm rtl-support"></textarea>
+        </div>
+
+        <!-- Live Card Preview -->
+        <div>
+          <span class="block font-pixel text-[9px] text-gray-300 mb-2">LIVE WISH CARD PREVIEW</span>
+          <div id="wish-live-preview" class="biome-emerald border-4 p-4 shadow-[0_6px_0_rgba(0,0,0,0.45)] min-h-[100px] flex flex-col justify-between">
+            <p id="preview-msg" class="text-sm text-white leading-relaxed mb-3 rtl-support" dir="auto">Your blessing for Zaul will appear here...</p>
+            <div class="flex items-center justify-between pt-2 border-t border-white/15">
+              <span id="preview-name" class="font-pixel text-[10px] text-[#facc15] rtl-support" dir="auto">Your Name</span>
+              <span id="preview-icon" class="text-base">🌲</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-1">
+          <button type="button" onclick="closeWishModal()" class="mc-btn mc-btn-stone flex-1">Cancel</button>
+          <button type="submit" id="wish-submit-btn" class="mc-btn mc-btn-green flex-1">Post Wish</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 1: GIFT CHEST MODAL
+       ============================================================ -->
+  <div id="gift-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 p-4">
+    <div class="mc-grass-panel max-w-md w-full p-6 relative">
+      <button onclick="closeGiftModal()" aria-label="Close Gift Modal"
+        class="absolute top-3 right-3 mc-btn mc-btn-stone !px-2.5 !py-1.5 !text-[10px]">✕</button>
+      <h3 class="font-pixel text-sm text-[#facc15] mb-2">🎁 Send a Gift for Zaul</h3>
+      <p class="text-xs text-amber-100 mb-5">
+        Thank you for thinking of Zaul! Here are our bank transfer details:
+      </p>
+
+      <div class="space-y-3 bg-[#141418] border-2 border-[#0b0b0e] p-4 mb-5">
+        <div>
+          <span class="font-pixel text-[9px] text-gray-400 block mb-1">BANK NAME</span>
+          <span id="gift-bank" class="text-sm font-bold text-white">Bank of Maldives (BML)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="font-pixel text-[9px] text-gray-400 block mb-1">ACCOUNT NAME</span>
+            <span id="gift-acc-name" class="text-sm font-bold text-white">Parent Name Here</span>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-2 border-t border-gray-800">
+          <div>
+            <span class="font-pixel text-[9px] text-gray-400 block mb-1">ACCOUNT NUMBER (MVR)</span>
+            <span id="gift-acc-num" class="font-vt text-2xl text-[#4dd0e1] tracking-wider">7730-0000-00000</span>
+          </div>
+          <button onclick="copyText('gift-acc-num')" class="mc-btn mc-btn-diamond !text-[9px] !py-2 !px-3">Copy</button>
+        </div>
+      </div>
+
+      <button onclick="closeGiftModal()" class="mc-btn mc-btn-green w-full">Close Chest</button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 2: GALLERY LIGHTBOX
+       ============================================================ -->
+  <div id="lightbox-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/90 p-4" onclick="closeLightbox()">
+    <div class="mc-panel max-w-2xl w-full p-4 relative" onclick="event.stopPropagation()">
+      <button onclick="closeLightbox()" aria-label="Close Lightbox"
+        class="absolute top-3 right-3 mc-btn mc-btn-stone !px-2.5 !py-1.5 !text-[10px] z-10">✕</button>
+      <div id="lightbox-content" class="w-full aspect-video bg-[#141418] border-2 border-[#0b0b0e] flex items-center justify-center overflow-hidden"></div>
+      <p id="lightbox-caption" class="font-pixel text-[10px] text-[#facc15] text-center mt-4"></p>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       MODAL 3: FULL LEADERBOARD MODAL
+       ============================================================ -->
+  <div id="lb-modal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/80 p-4">
+    <div class="mc-panel max-w-2xl w-full p-6 max-h-[85vh] overflow-y-auto relative">
+      <button onclick="closeLeaderboardModal()" aria-label="Close Leaderboard"
+        class="absolute top-3 right-3 mc-btn mc-btn-stone !px-2.5 !py-1.5 !text-[10px]">✕</button>
+      <h3 class="font-pixel text-sm text-[#facc15] mb-4">🏆 Full Leaderboard</h3>
+      <div class="flex flex-wrap gap-2 mb-4">
+        <button onclick="renderModalLeaderboard('elytra')" class="mc-btn mc-btn-green !text-[9px] !py-2 !px-3">Elytra Fly</button>
+        <button onclick="renderModalLeaderboard('creeper')" class="mc-btn mc-btn-diamond !text-[9px] !py-2 !px-3">Creeper Run</button>
+        <button onclick="renderModalLeaderboard('diamond')" class="mc-btn mc-btn-gold !text-[9px] !py-2 !px-3">Diamond Slice</button>
+      </div>
+      <div id="lb-modal-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       JAVASCRIPT: CONFIG, SUPABASE, WISHES, GALLERY & 3 MINI-GAMES
+       ============================================================ -->
+  <script>
+    /* ============================================================
+       1. SUPABASE CONFIG (Fill in when deploying to GitHub Pages)
+       Required Supabase tables:
+         - wishes: id (uuid/int), name (text), biome (text), message (text), created_at (timestamp)
+         - scores: id (uuid/int), game (text), player_name (text), score (int), created_at (timestamp)
+       ============================================================ */
+    const supabaseConfig = {
+      SUPABASE_URL: '',      // e.g., 'https://xyzcompany.supabase.co'
+      SUPABASE_ANON_KEY: ''  // e.g., 'eyJhbGciOiJIUzI1NiIs...'
+    };
+
+    let sbClient = null;
+    if (supabaseConfig.SUPABASE_URL && supabaseConfig.SUPABASE_ANON_KEY && window.supabase) {
+      try {
+        sbClient = window.supabase.createClient(
+          supabaseConfig.SUPABASE_URL,
+          supabaseConfig.SUPABASE_ANON_KEY
+        );
+      } catch (e) {
+        console.warn('Supabase init failed, falling back to localStorage.', e);
+      }
+    }
+
+    /* ============================================================
+       2. SITE CONFIG (Zaul Hussain Saamir)
+       ============================================================ */
+    const SITE_CONFIG = {
+      brandName: "Zaul's Day",
+      childName: "Zaul Hussain Saamir",
+      heroTitle: "Welcome to Zaul's Special Day!",
+      eventDate: "Wednesday, December 23, 2026",
+      eventDateISO: "2026-12-23T08:00:00+05:00",
+      ageLabel: "LVL 8 YEARS OLD",
+      bank: "Bank of Maldives (BML)",
+      accountName: "Parent Name Here",
+      accountNumber: "7730-0000-00000",
+      visitHours: "Daily: 10:00 AM – 12:00 PM & 4:00 PM – 9:00 PM",
+      visitAddress: "Our Home, Raa Atoll, Maldives",
+      mapUrl: "https://maps.google.com/?q=Raa+Atoll,Maldives"
+    };
+
+    /* Easily add or swap Zaul's photos here (drop image files in the same folder on GitHub) */
+    const GALLERY_PHOTOS = [
+      { src: "9.jpg", title: "Zaul & Big Brother", caption: "All smiles together!" },
+      { src: "1.jpg", title: "Zaul Adventure #1", caption: "Drop 1.jpg in the folder to display" },
+      { src: "2.jpg", title: "Zaul Adventure #2", caption: "Drop 2.jpg in the folder to display" },
+      { src: "3.jpg", title: "Zaul Adventure #3", caption: "Drop 3.jpg in the folder to display" }
+    ];
+
+    /* Easily upload custom theme background images (e.g. themes/emerald.jpg) later */
+    const WISH_THEMES = [
+      { id: "emerald",  name: "Emerald Plains", icon: "🌲", bgImage: "themes/emerald.jpg",  border: "#5b9b34", btnBg: "#214e2a" },
+      { id: "diamond",  name: "Diamond Ore",    icon: "💎", bgImage: "themes/diamond.jpg",  border: "#4dd0e1", btnBg: "#164454" },
+      { id: "nether",   name: "Nether Gold",    icon: "🔥", bgImage: "themes/nether.jpg",   border: "#facc15", btnBg: "#5e3b0f" },
+      { id: "cherry",   name: "Cherry Grove",   icon: "🌸", bgImage: "themes/cherry.jpg",   border: "#f9a8d4", btnBg: "#6b2847" },
+      { id: "amethyst", name: "Amethyst Cave",  icon: "🔮", bgImage: "themes/amethyst.jpg", border: "#c084fc", btnBg: "#3e2559" },
+      { id: "redstone", name: "Redstone",       icon: "❤️", bgImage: "themes/redstone.jpg", border: "#ef4444", btnBg: "#5e1717" }
+    ];
+
+    // Apply config text to DOM
+    document.getElementById('nav-brand-name').textContent = SITE_CONFIG.brandName;
+    document.getElementById('hero-title').textContent = SITE_CONFIG.heroTitle;
+    document.getElementById('hero-date').textContent = SITE_CONFIG.eventDate;
+    document.getElementById('about-name').textContent = SITE_CONFIG.childName;
+    document.getElementById('about-age').textContent = SITE_CONFIG.ageLabel;
+    document.getElementById('gift-bank').textContent = SITE_CONFIG.bank;
+    document.getElementById('gift-acc-name').textContent = SITE_CONFIG.accountName;
+    document.getElementById('gift-acc-num').textContent = SITE_CONFIG.accountNumber;
+    document.getElementById('visit-address').textContent = SITE_CONFIG.visitAddress;
+    document.getElementById('visit-map-link').href = SITE_CONFIG.mapUrl;
+
+    /* Live Countdown Timer */
+    function updateCountdown() {
+      const target = new Date(SITE_CONFIG.eventDateISO).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+      const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const m = Math.floor((diff / (1000 * 60)) % 60);
+      const s = Math.floor((diff / 1000) % 60);
+      document.getElementById('cd-days').textContent = String(d).padStart(2, '0');
+      document.getElementById('cd-hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('cd-mins').textContent = String(m).padStart(2, '0');
+      document.getElementById('cd-secs').textContent = String(s).padStart(2, '0');
+    }
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    /* ============================================================
+       3. UI HELPERS (Toast, Mobile Menu, Copy, Modals)
+       ============================================================ */
+    let toastTimer = null;
+    function showToast(text, icon = '💎') {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = text;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-4', 'pointer-events-none');
+      }, 2600);
+    }
+
+    function copyText(elementId) {
+      const text = document.getElementById(elementId).textContent.trim();
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied account number!', '✅');
+      } catch {
+        showToast('Copy failed — please select manually', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    mobileMenuBtn.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+    });
+
+    function openGiftModal() {
+      const m = document.getElementById('gift-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeGiftModal() {
+      const m = document.getElementById('gift-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    function openWishModal() {
+      const m = document.getElementById('wish-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      updateWishPreview();
+    }
+    function closeWishModal() {
+      const m = document.getElementById('wish-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    /* ============================================================
+       4. GALLERY & LIGHTBOX (9.jpg + Easy Add More / Local Upload)
+       ============================================================ */
+    let galleryItems = [...GALLERY_PHOTOS];
+
+    function renderGallery() {
+      const grid = document.getElementById('gallery-grid');
+      grid.innerHTML = '';
+      galleryItems.forEach((item, idx) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'mc-stone-card p-2 text-left group hover:-translate-y-1 transition-transform cursor-pointer';
+        const fallback = `https://placehold.co/400x400/1b2838/7cc449?text=${encodeURIComponent(item.title)}`;
+        card.innerHTML = `
+          <div class="aspect-square w-full border-2 border-[#0b0b0e] overflow-hidden bg-[#141418]">
+            <img src="${item.src}" alt="${escapeHtml(item.title)}"
+              onerror="this.onerror=null;this.src='${fallback}';"
+              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+          </div>
+          <div class="mt-2 font-pixel text-[9px] text-[#facc15] truncate px-1">${escapeHtml(item.title)}</div>
+        `;
+        card.addEventListener('click', () => openLightbox(idx));
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('gallery-upload-input').addEventListener('change', (e) => {
+      const files = Array.from(e.target.files || []);
+      files.forEach(file => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          galleryItems.unshift({
+            src: ev.target.result,
+            title: file.name.replace(/\.[^/.]+$/, ''),
+            caption: 'Added preview photo'
+          });
+          renderGallery();
+        };
+        reader.readAsDataURL(file);
+      });
+      if (files.length) showToast(`${files.length} photo(s) added to preview!`, '🖼️');
+    });
+
+    function openLightbox(idx) {
+      const item = galleryItems[idx];
+      const fallback = `https://placehold.co/800x500/1b2838/7cc449?text=${encodeURIComponent(item.title)}`;
+      const box = document.getElementById('lightbox-content');
+      box.innerHTML = `
+        <img src="${item.src}" alt="${escapeHtml(item.title)}"
+          onerror="this.onerror=null;this.src='${fallback}';"
+          class="w-full h-full object-contain bg-[#141418]" />
+      `;
+      document.getElementById('lightbox-caption').textContent = item.caption || item.title;
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeLightbox() {
+      const modal = document.getElementById('lightbox-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    /* ============================================================
+       5. WISHES WALL & BIOME THEME PICKER
+       ============================================================ */
+    const WISHES_KEY = 'zaul_mc_wishes_v2';
+    const DEFAULT_WISHES = [
+      {
+        name: 'Aunt Aisha',
+        biome: 'emerald',
+        message: 'MashaAllah! Wishing Zaul a speedy recovery and a lifetime full of happiness!',
+        created_at: new Date().toISOString()
+      },
+      {
+        name: 'މާމަ އާއި ކާފަ',
+        biome: 'diamond',
+        message: 'މާތްﷲ ޒައުލްއަށް ހެޔޮ ވިސްނުމާއި ދުޅަހެޔޮ ސިއްހަތެއް ދެއްވާށި! އާމީން.',
+        created_at: new Date().toISOString()
+      },
+      {
+        name: 'Uncle Hassan',
+        biome: 'nether',
+        message: 'Congratulations on leveling up, Zaul! Save some cake for us when you recover!',
+        created_at: new Date().toISOString()
+      },
+      {
+        name: 'Cousin Mariyam',
+        biome: 'cherry',
+        message: 'Sending lots of hugs and golden apples for a super quick recovery! ✨',
+        created_at: new Date().toISOString()
+      }
+    ];
+
+    let selectedBiome = 'emerald';
+
+    function renderBiomePicker() {
+      const picker = document.getElementById('biome-picker');
+      picker.innerHTML = WISH_THEMES.map(t => `
+        <button type="button" data-biome="${t.id}"
+          class="biome-btn ${t.id === selectedBiome ? 'ring-2 ring-white' : ''} px-2 py-2 text-[10px] font-bold border-2 text-white flex items-center justify-center gap-1.5"
+          style="border-color:${t.border}; background:${t.btnBg};">
+          <span>${t.icon}</span>
+          <span class="truncate">${t.name}</span>
+        </button>
+      `).join('');
+
+      picker.querySelectorAll('.biome-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedBiome = btn.dataset.biome;
+          picker.querySelectorAll('.biome-btn').forEach(b => b.classList.remove('ring-2', 'ring-white'));
+          btn.classList.add('ring-2', 'ring-white');
+          updateWishPreview();
+        });
+      });
+    }
+
+    function updateWishPreview() {
+      const theme = WISH_THEMES.find(t => t.id === selectedBiome) || WISH_THEMES[0];
+      const nameVal = document.getElementById('wish-name').value.trim() || 'Your Name';
+      const msgVal = document.getElementById('wish-message').value.trim() || 'Your blessing for Zaul will appear here...';
+      const card = document.getElementById('wish-live-preview');
+      card.className = `biome-${theme.id} border-4 p-4 shadow-[0_6px_0_rgba(0,0,0,0.45)] min-h-[100px] flex flex-col justify-between`;
+      document.getElementById('preview-name').textContent = nameVal;
+      document.getElementById('preview-msg').textContent = msgVal;
+      document.getElementById('preview-icon').textContent = theme.icon;
+    }
+
+    document.getElementById('wish-name').addEventListener('input', updateWishPreview);
+    document.getElementById('wish-message').addEventListener('input', updateWishPreview);
+
+    async function loadWishes() {
+      let wishes = [];
+      if (sbClient) {
+        try {
+          const { data, error } = await sbClient
+            .from('wishes')
+            .select('*')
+            .order('created_at', { ascending: false })
+            .limit(40);
+          if (!error && data) wishes = data;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      if (wishes.length === 0) {
+        const stored = localStorage.getItem(WISHES_KEY);
+        wishes = stored ? JSON.parse(stored) : DEFAULT_WISHES;
+        if (!stored) localStorage.setItem(WISHES_KEY, JSON.stringify(DEFAULT_WISHES));
+      }
+      renderWishes(wishes);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderWishes(wishes) {
+      const grid = document.getElementById('wishes-grid');
+      grid.innerHTML = '';
+      wishes.forEach(w => {
+        const theme = WISH_THEMES.find(t => t.id === w.biome) || WISH_THEMES[0];
+        const card = document.createElement('div');
+        card.className = `biome-${theme.id} border-4 p-4 shadow-[0_6px_0_rgba(0,0,0,0.4)] flex flex-col justify-between min-h-[135px]`;
+        card.innerHTML = `
+          <p class="text-sm sm:text-base text-white leading-relaxed mb-4 rtl-support" dir="auto">${escapeHtml(w.message)}</p>
+          <div class="flex items-center justify-between pt-2 border-t border-white/15">
+            <span class="font-pixel text-[10px] text-[#facc15] rtl-support" dir="auto">${escapeHtml(w.name)}</span>
+            <span class="text-base" title="${theme.name}">${theme.icon}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    document.getElementById('wish-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('wish-name').value.trim();
+      const message = document.getElementById('wish-message').value.trim();
+      if (!name || !message) return;
+
+      const newWish = {
+        name,
+        biome: selectedBiome,
+        message,
+        created_at: new Date().toISOString()
+      };
+
+      const btn = document.getElementById('wish-submit-btn');
+      btn.disabled = true;
+      btn.textContent = 'Posting...';
+
+      if (sbClient) {
+        try {
+          await sbClient.from('wishes').insert([{ name, biome: selectedBiome, message }]);
+        } catch (err) {
+          console.warn('Supabase insert error:', err);
+        }
+      }
+
+      const current = JSON.parse(localStorage.getItem(WISHES_KEY) || '[]');
+      current.unshift(newWish);
+      localStorage.setItem(WISHES_KEY, JSON.stringify(current));
+
+      document.getElementById('wish-form').reset();
+      btn.disabled = false;
+      btn.textContent = 'Post Wish';
+      closeWishModal();
+      showToast('Wish posted for Zaul!', '💌');
+      loadWishes();
+    });
+
+    /* ============================================================
+       6. LEADERBOARD (Supabase + localStorage fallback)
+       ============================================================ */
+    const SCORES_KEY = 'mc_celebration_scores_v1';
+    const DEFAULT_SCORES = [
+      { game: 'elytra', player_name: 'Zaul', score: 12 },
+      { game: 'elytra', player_name: 'Alex', score: 8 },
+      { game: 'elytra', player_name: 'CreeperKing', score: 5 },
+      { game: 'creeper', player_name: 'Alex', score: 15 },
+      { game: 'creeper', player_name: 'Zaul', score: 10 },
+      { game: 'creeper', player_name: 'Enderman', score: 6 },
+      { game: 'diamond', player_name: 'Zaul', score: 22 },
+      { game: 'diamond', player_name: 'MinerPro', score: 16 },
+      { game: 'diamond', player_name: 'Alex', score: 11 }
+    ];
+
+    async function fetchScores() {
+      if (sbClient) {
+        try {
+          const { data, error } = await sbClient
+            .from('scores')
+            .select('*')
+            .order('score', { ascending: false })
+            .limit(100);
+          if (!error && data && data.length > 0) return data;
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+      const stored = localStorage.getItem(SCORES_KEY);
+      if (!stored) {
+        localStorage.setItem(SCORES_KEY, JSON.stringify(DEFAULT_SCORES));
+        return DEFAULT_SCORES;
+      }
+      return JSON.parse(stored);
+    }
+
+    async function saveScore(game, score) {
+      if (score <= 0) return;
+      const inputName = document.getElementById('player-name-input').value.trim();
+      const playerName = inputName || 'Guest Miner';
+      localStorage.setItem('mc_player_name', playerName);
+
+      if (sbClient) {
+        try {
+          await sbClient.from('scores').insert([{ game, player_name: playerName, score }]);
+        } catch (e) {
+          console.warn(e);
+        }
+      }
+
+      const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || JSON.stringify(DEFAULT_SCORES));
+      scores.push({ game, player_name: playerName, score });
+      localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
+      updateLeaderboardUI();
+      showToast(`Score ${score} saved for ${playerName}!`, '🏆');
+    }
+
+    async function updateLeaderboardUI() {
+      const scores = await fetchScores();
+      ['elytra', 'creeper', 'diamond'].forEach(game => {
+        const top3 = scores
+          .filter(s => s.game === game)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, 3);
+        const container = document.getElementById(`lb-top-${game}`);
+        container.innerHTML = top3.map((row, idx) => `
+          <div class="flex items-center justify-between bg-[#141418] border border-gray-700 px-3 py-2">
+            <span class="truncate">
+              <strong class="text-[#facc15] mr-1">#${idx + 1}</strong> ${escapeHtml(row.player_name)}
+            </span>
+            <span class="font-pixel text-[10px] text-[#4dd0e1]">${row.score}</span>
+          </div>
+        `).join('') || '<div class="text-xs text-gray-400">No scores yet!</div>';
+      });
+    }
+
+    async function openLeaderboardModal() {
+      const m = document.getElementById('lb-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      renderModalLeaderboard(activeGame);
+    }
+    function closeLeaderboardModal() {
+      const m = document.getElementById('lb-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    async function renderModalLeaderboard(game) {
+      const scores = await fetchScores();
+      const filtered = scores
+        .filter(s => s.game === game)
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 15);
+      const list = document.getElementById('lb-modal-list');
+      list.innerHTML = filtered.map((row, idx) => `
+        <div class="flex items-center justify-between bg-[#141418] border border-gray-700 px-4 py-2.5 text-sm">
+          <span><strong class="text-[#facc15] mr-2">#${idx + 1}</strong> ${escapeHtml(row.player_name)}</span>
+          <span class="font-pixel text-[11px] text-[#4dd0e1]">${row.score}</span>
+        </div>
+      `).join('') || '<div class="text-sm text-gray-400">No scores recorded yet.</div>';
+    }
+
+    /* ============================================================
+       7. THREE PLAYABLE MINI-GAMES (Responsive HTML5 Canvas)
+       ============================================================ */
+    const canvas = document.getElementById('game-canvas');
+    const ctx = canvas.getContext('2d');
+    let activeGame = 'elytra';
+    let gameRunning = false;
+    let gameScore = 0;
+    let rafId = null;
+
+    const GAME_META = {
+      elytra: {
+        title: 'Elytra Fly',
+        inst: 'Tap screen or press Space to fly through the emerald pillars!',
+        ready: 'Ready to Fly?'
+      },
+      creeper: {
+        title: 'Creeper Run',
+        inst: 'Tap screen or press Space to jump over creepers & cacti!',
+        ready: 'Ready to Run?'
+      },
+      diamond: {
+        title: 'Diamond Slice',
+        inst: 'Swipe or tap diamonds, emeralds & gold apples. Avoid TNT!',
+        ready: 'Ready to Slice?'
+      }
+    };
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = Math.max(260, Math.floor(rect.height));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function selectGame(name) {
+      activeGame = name;
+      stopGame();
+      ['elytra', 'creeper', 'diamond'].forEach(g => {
+        const tab = document.getElementById(`tab-${g}`);
+        tab.classList.remove('mc-btn-green');
+        tab.classList.add('mc-btn-stone');
+      });
+      const activeTab = document.getElementById(`tab-${name}`);
+      activeTab.classList.remove('mc-btn-stone');
+      activeTab.classList.add('mc-btn-green');
+
+      document.getElementById('game-title').textContent = GAME_META[name].title;
+      document.getElementById('game-instructions').textContent = GAME_META[name].inst;
+      document.getElementById('game-score').textContent = '0';
+      showOverlay(GAME_META[name].ready, GAME_META[name].inst);
+      drawIdleBg();
+    }
+
+    function showOverlay(title, sub) {
+      document.getElementById('overlay-title').textContent = title;
+      document.getElementById('overlay-sub').textContent = sub;
+      document.getElementById('game-overlay').classList.remove('hidden');
+    }
+
+    function hideOverlay() {
+      document.getElementById('game-overlay').classList.add('hidden');
+    }
+
+    function stopGame() {
+      gameRunning = false;
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+
+    function endGame() {
+      stopGame();
+      showOverlay(`Game Over! Score: ${gameScore}`, 'Tap Start to play again and beat the leaderboard!');
+      saveScore(activeGame, gameScore);
+    }
+
+    function drawIdleBg() {
+      ctx.fillStyle = '#0e1726';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = '#5b9b34';
+      ctx.fillRect(0, canvas.height - 28, canvas.width, 10);
+      ctx.fillStyle = '#6b4b2a';
+      ctx.fillRect(0, canvas.height - 18, canvas.width, 18);
+    }
+
+    // --- Game States ---
+    let elytraState = {};
+    let creeperState = {};
+    let diamondState = {};
+
+    function startActiveGame() {
+      resizeCanvas();
+      stopGame();
+      gameScore = 0;
+      document.getElementById('game-score').textContent = '0';
+      hideOverlay();
+      gameRunning = true;
+
+      if (activeGame === 'elytra') {
+        elytraState = {
+          y: canvas.height / 2,
+          vy: 0,
+          pipes: [],
+          frame: 0
+        };
+        loopElytra();
+      } else if (activeGame === 'creeper') {
+        creeperState = {
+          y: 0,
+          vy: 0,
+          jumping: false,
+          obstacles: [],
+          frame: 0,
+          speed: 5.2
+        };
+        loopCreeper();
+      } else if (activeGame === 'diamond') {
+        diamondState = {
+          items: [],
+          frame: 0,
+          missed: 0
+        };
+        loopDiamond();
+      }
+    }
+
+    function triggerJumpOrFlap() {
+      if (!gameRunning) return;
+      if (activeGame === 'elytra') {
+        elytraState.vy = -7.2;
+      } else if (activeGame === 'creeper' && !creeperState.jumping) {
+        creeperState.vy = -12.5;
+        creeperState.jumping = true;
+      }
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && gameRunning) {
+        e.preventDefault();
+        triggerJumpOrFlap();
+      }
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!gameRunning) return;
+      if (activeGame === 'diamond') {
+        const rect = canvas.getBoundingClientRect();
+        sliceAt(e.clientX - rect.left, e.clientY - rect.top);
+      } else {
+        triggerJumpOrFlap();
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!gameRunning || activeGame !== 'diamond' || e.buttons !== 1) return;
+      const rect = canvas.getBoundingClientRect();
+      sliceAt(e.clientX - rect.left, e.clientY - rect.top);
+    });
+
+    // --- 1) ELYTRA FLY ---
+    function loopElytra() {
+      if (!gameRunning) return;
+      const s = elytraState;
+      s.frame++;
+      s.vy += 0.36;
+      s.y += s.vy;
+
+      // Sky
+      ctx.fillStyle = '#152c47';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Spawn emerald/obsidian pillars
+      if (s.frame % 95 === 0) {
+        const gap = 128;
+        const topH = 40 + Math.random() * (canvas.height - gap - 100);
+        s.pipes.push({ x: canvas.width, topH, gap, scored: false });
+      }
+
+      const playerX = Math.max(70, canvas.width * 0.2);
+      const pSize = 26;
+
+      for (let i = s.pipes.length - 1; i >= 0; i--) {
+        const p = s.pipes[i];
+        p.x -= 3.2;
+
+        // Top & Bottom pillars
+        ctx.fillStyle = '#3d6b22';
+        ctx.fillRect(p.x, 0, 44, p.topH);
+        ctx.fillRect(p.x, p.topH + p.gap, 44, canvas.height - (p.topH + p.gap));
+        ctx.strokeStyle = '#7cc449';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(p.x, 0, 44, p.topH);
+        ctx.strokeRect(p.x, p.topH + p.gap, 44, canvas.height - (p.topH + p.gap));
+
+        // Collision
+        if (
+          playerX + pSize > p.x &&
+          playerX < p.x + 44 &&
+          (s.y < p.topH || s.y + pSize > p.topH + p.gap)
+        ) {
+          endGame();
+          return;
+        }
+
+        if (!p.scored && p.x + 44 < playerX) {
+          p.scored = true;
+          gameScore++;
+          document.getElementById('game-score').textContent = gameScore;
+        }
+        if (p.x < -60) s.pipes.splice(i, 1);
+      }
+
+      // Ground
+      ctx.fillStyle = '#5b9b34';
+      ctx.fillRect(0, canvas.height - 20, canvas.width, 8);
+      ctx.fillStyle = '#6b4b2a';
+      ctx.fillRect(0, canvas.height - 12, canvas.width, 12);
+
+      // Player (blocky Elytra flyer)
+      ctx.fillStyle = '#4dd0e1';
+      ctx.fillRect(playerX, s.y, pSize, pSize);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(playerX, s.y, pSize, pSize);
+      ctx.fillStyle = '#141418';
+      ctx.fillRect(playerX + 16, s.y + 7, 5, 5);
+
+      if (s.y < 0 || s.y + pSize > canvas.height - 20) {
+        endGame();
+        return;
+      }
+      rafId = requestAnimationFrame(loopElytra);
+    }
+
+    // --- 2) CREEPER RUNNER ---
+    function loopCreeper() {
+      if (!gameRunning) return;
+      const s = creeperState;
+      s.frame++;
+      const groundY = canvas.height - 34;
+
+      if (s.jumping) {
+        s.vy += 0.65;
+        s.y += s.vy;
+        if (s.y >= 0) {
+          s.y = 0;
+          s.vy = 0;
+          s.jumping = false;
+        }
+      }
+
+      ctx.fillStyle = '#1a2838';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Ground
+      ctx.fillStyle = '#5b9b34';
+      ctx.fillRect(0, groundY, canvas.width, 10);
+      ctx.fillStyle = '#6b4b2a';
+      ctx.fillRect(0, groundY + 10, canvas.width, 24);
+
+      if (s.frame % 75 === 0) {
+        const isCreeper = Math.random() > 0.45;
+        s.obstacles.push({
+          x: canvas.width,
+          w: isCreeper ? 28 : 22,
+          h: isCreeper ? 42 : 34,
+          isCreeper,
+          passed: false
+        });
+      }
+
+      const playerX = 64;
+      const playerW = 28;
+      const playerH = 38;
+      const playerY = groundY - playerH + s.y;
+
+      for (let i = s.obstacles.length - 1; i >= 0; i--) {
+        const o = s.obstacles[i];
+        o.x -= s.speed;
+        const oy = groundY - o.h;
+
+        // Draw Creeper or Cactus
+        ctx.fillStyle = o.isCreeper ? '#22c55e' : '#15803d';
+        ctx.fillRect(o.x, oy, o.w, o.h);
+        if (o.isCreeper) {
+          ctx.fillStyle = '#0e0e12';
+          ctx.fillRect(o.x + 5, oy + 8, 5, 5);
+          ctx.fillRect(o.x + 18, oy + 8, 5, 5);
+          ctx.fillRect(o.x + 10, oy + 15, 8, 10);
+        }
+
+        // Collision
+        if (
+          playerX + playerW - 4 > o.x &&
+          playerX + 4 < o.x + o.w &&
+          playerY + playerH > oy
+        ) {
+          endGame();
+          return;
+        }
+
+        if (!o.passed && o.x + o.w < playerX) {
+          o.passed = true;
+          gameScore++;
+          s.speed = Math.min(9, 5.2 + gameScore * 0.12);
+          document.getElementById('game-score').textContent = gameScore;
+        }
+        if (o.x < -50) s.obstacles.splice(i, 1);
+      }
+
+      // Draw Player
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(playerX, playerY, playerW, playerH);
+      ctx.fillStyle = '#4dd0e1';
+      ctx.fillRect(playerX, playerY + 18, playerW, 20);
+      ctx.fillStyle = '#141418';
+      ctx.fillRect(playerX + 18, playerY + 6, 5, 5);
+
+      rafId = requestAnimationFrame(loopCreeper);
+    }
+
+    // --- 3) DIAMOND SLICE ---
+    function sliceAt(x, y) {
+      const s = diamondState;
+      for (let i = s.items.length - 1; i >= 0; i--) {
+        const it = s.items[i];
+        const dx = it.x - x;
+        const dy = it.y - y;
+        if (Math.hypot(dx, dy) < 34) {
+          if (it.type === 'tnt') {
+            endGame();
+            return;
+          }
+          gameScore += it.points;
+          document.getElementById('game-score').textContent = gameScore;
+          s.items.splice(i, 1);
+        }
+      }
+    }
+
+    function loopDiamond() {
+      if (!gameRunning) return;
+      const s = diamondState;
+      s.frame++;
+
+      ctx.fillStyle = '#131624';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      if (s.frame % 48 === 0) {
+        const roll = Math.random();
+        let type = 'diamond', icon = '💎', points = 1;
+        if (roll < 0.22) { type = 'tnt'; icon = '🧨'; points = 0; }
+        else if (roll > 0.78) { type = 'gold'; icon = '🍎'; points = 2; }
+        s.items.push({
+          x: 40 + Math.random() * (canvas.width - 80),
+          y: canvas.height + 20,
+          vx: (Math.random() - 0.5) * 3,
+          vy: -(10 + Math.random() * 4),
+          type,
+          icon,
+          points
+        });
+      }
+
+      ctx.font = '34px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = s.items.length - 1; i >= 0; i--) {
+        const it = s.items[i];
+        it.vy += 0.24;
+        it.x += it.vx;
+        it.y += it.vy;
+        ctx.fillText(it.icon, it.x, it.y);
+        if (it.y > canvas.height + 50) {
+          s.items.splice(i, 1);
+        }
+      }
+
+      rafId = requestAnimationFrame(loopDiamond);
+    }
+
+    /* ============================================================
+       8. INITIALIZE ON LOAD
+       ============================================================ */
+    window.addEventListener('load', () => {
+      const savedName = localStorage.getItem('mc_player_name');
+      if (savedName) document.getElementById('player-name-input').value = savedName;
+      renderBiomePicker();
+      renderGallery();
+      loadWishes();
+      updateLeaderboardUI();
+      resizeCanvas();
+      drawIdleBg();
+    });
+  </script>
+</body>
+</html>
