@@ -7,10 +7,12 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;700&family=Press+Start+2P&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/* Dhivehi font: put faruma.ttf (and optionally faruma.woff2) next to index.html */
+@font-face{font-family:'Faruma';src:url('faruma.woff2') format('woff2'),url('faruma.ttf') format('truetype');font-display:swap;unicode-range:U+0780-07BF,U+FDF2,U+060C,U+061B,U+061F}
 :root{--g:#5ec23a;--gd:#2f7d1c;--dirt:#7a5230;--sky:#4fc3f7;--gold:#ffd23f;--pink:#ff6fb5;--red:#ff4d4d;--ink:#1b1330;--card:#2a1f4a}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{font-family:'Quicksand','Noto Sans Thaana',sans-serif;font-weight:700;color:#fff;background:linear-gradient(180deg,#4fc3f7 0,#8ee3ff 520px,#2a1f4a 900px,#1b1330 100%);overflow-x:hidden;line-height:1.5}
+body{font-family:'Faruma','Quicksand','Noto Sans Thaana',sans-serif;font-weight:700;color:#fff;background:linear-gradient(180deg,#4fc3f7 0,#8ee3ff 520px,#2a1f4a 900px,#1b1330 100%);overflow-x:hidden;line-height:1.5}
 .px{font-family:'Press Start 2P',monospace;line-height:1.5}
 section{max-width:1080px;margin:0 auto;padding:56px 16px}
 h2{font-family:'Press Start 2P',monospace;font-size:clamp(16px,3.6vw,26px);text-align:center;margin-bottom:10px;text-shadow:0 4px 0 #0006}
@@ -238,9 +240,9 @@ const SUPABASE_KEY='sb_publishable_43C_a2_FHZnJJNrng-wZnQ_XgTXauN-';
 const CFG={
   title:"Zaul's Special Day!",child:"Zaul Hussain Saamir",age:"LVL 8 YEARS OLD",
   dateText:"Wednesday, December 23, 2026",dateISO:"2026-12-23T08:00:00+05:00",
-  bank:"Bank of Maldives (BML)",accName:"Parent Name Here",accNum:"7730-0000-00000",
-  hours:"Daily: 10:00 AM – 12:00 PM & 4:00 PM – 9:00 PM",
-  address:"Our Home, Raa Atoll, Maldives",map:"https://maps.google.com/?q=Raa+Atoll,Maldives"
+  bank:"Bank of Maldives (BML)",accName:"Aminath Hussain (Zaul Mammi)",accNum:"7730000023336",
+  hours:"Daily: 2:00 PM – 11:00 PM",
+  address:"Ma. Redrose, 4th Floor, Buruzu Magu, Male'",map:"https://maps.google.com/?q=Ma.+Redrose,+Buruzu+Magu,+Male,+Maldives"
 };
 const PHOTOS=[1,2,3,4,5,6,7,8,9].map(n=>({src:n+'.jpg',t:'Zaul photo '+n}));
 const THEMES=[
