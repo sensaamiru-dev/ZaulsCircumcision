@@ -864,8 +864,8 @@
          - scores: id (uuid/int), game (text), player_name (text), score (int), created_at (timestamp)
        ============================================================ */
     const supabaseConfig = {
-      SUPABASE_URL: '',      // e.g., 'https://xyzcompany.supabase.co'
-      SUPABASE_ANON_KEY: ''  // e.g., 'eyJhbGciOiJIUzI1NiIs...'
+      SUPABASE_URL: 'https://iccacuhewpwkpbbtobnk.supabase.co/rest/v1/'
+      SUPABASE_ANON_KEY: 'sb_publishable_43C_a2_FHZnJJNrng-wZnQ_XgTXauN-'
     };
 
     let sbClient = null;
@@ -1139,89 +1139,67 @@
     document.getElementById('wish-message').addEventListener('input', updateWishPreview);
 
     async function loadWishes() {
-      let wishes = [];
-      if (sbClient) {
-        try {
-          const { data, error } = await sbClient
-            .from('wishes')
-            .select('*')
-            .order('created_at', { ascending: false })
-            .limit(40);
-          if (!error && data) wishes = data;
-        } catch (e) {
-          console.warn(e);
-        }
-      }
-      if (wishes.length === 0) {
-        const stored = localStorage.getItem(WISHES_KEY);
-        wishes = stored ? JSON.parse(stored) : DEFAULT_WISHES;
-        if (!stored) localStorage.setItem(WISHES_KEY, JSON.stringify(DEFAULT_WISHES));
-      }
-      renderWishes(wishes);
-    }
+  if (sbClient) {
+    const { data, error } = await sbClient
+      .from('wishes')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .limit(60);
+    if (!error) { renderWishes(data || []); return; }
+    console.warn('Supabase load error:', error);
+  }
+  // Offline fallback (only used when Supabase is not configured)
+  let wishes = DEFAULT_WISHES;
+  try {
+    const stored = localStorage.getItem(WISHES_KEY);
+    if (stored) wishes = JSON.parse(stored);
+  } catch {}
+  renderWishes(wishes);
+}
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
+document.getElementById('wish-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const name = document.getElementById('wish-name').value.trim();
+  const message = document.getElementById('wish-message').value.trim();
+  if (!name || !message) return;
 
-    function renderWishes(wishes) {
-      const grid = document.getElementById('wishes-grid');
-      grid.innerHTML = '';
-      wishes.forEach(w => {
-        const theme = WISH_THEMES.find(t => t.id === w.biome) || WISH_THEMES[0];
-        const card = document.createElement('div');
-        card.className = `biome-${theme.id} border-4 p-4 shadow-[0_6px_0_rgba(0,0,0,0.4)] flex flex-col justify-between min-h-[135px]`;
-        card.innerHTML = `
-          <p class="text-sm sm:text-base text-white leading-relaxed mb-4 rtl-support" dir="auto">${escapeHtml(w.message)}</p>
-          <div class="flex items-center justify-between pt-2 border-t border-white/15">
-            <span class="font-pixel text-[10px] text-[#facc15] rtl-support" dir="auto">${escapeHtml(w.name)}</span>
-            <span class="text-base" title="${theme.name}">${theme.icon}</span>
-          </div>
-        `;
-        grid.appendChild(card);
-      });
-    }
+  const btn = document.getElementById('wish-submit-btn');
+  btn.disabled = true;
+  btn.textContent = 'Posting...';
 
-    document.getElementById('wish-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const name = document.getElementById('wish-name').value.trim();
-      const message = document.getElementById('wish-message').value.trim();
-      if (!name || !message) return;
-
-      const newWish = {
-        name,
-        biome: selectedBiome,
-        message,
-        created_at: new Date().toISOString()
-      };
-
-      const btn = document.getElementById('wish-submit-btn');
-      btn.disabled = true;
-      btn.textContent = 'Posting...';
-
-      if (sbClient) {
-        try {
-          await sbClient.from('wishes').insert([{ name, biome: selectedBiome, message }]);
-        } catch (err) {
-          console.warn('Supabase insert error:', err);
-        }
-      }
-
-      const current = JSON.parse(localStorage.getItem(WISHES_KEY) || '[]');
-      current.unshift(newWish);
-      localStorage.setItem(WISHES_KEY, JSON.stringify(current));
-
-      document.getElementById('wish-form').reset();
+  if (sbClient) {
+    const { error } = await sbClient
+      .from('wishes')
+      .insert([{ name, biome: selectedBiome, message }]);
+    if (error) {
+      console.warn('Supabase insert error:', error);
+      showToast('Could not post wish. Try again.', '⚠️');
       btn.disabled = false;
       btn.textContent = 'Post Wish';
-      closeWishModal();
-      showToast('Wish posted for Zaul!', '💌');
-      loadWishes();
-    });
+      return;
+    }
+  } else {
+    let current = [];
+    try { current = JSON.parse(localStorage.getItem(WISHES_KEY) || '[]'); } catch {}
+    current.unshift({ name, biome: selectedBiome, message, created_at: new Date().toISOString() });
+    try { localStorage.setItem(WISHES_KEY, JSON.stringify(current)); } catch {}
+  }
+
+  document.getElementById('wish-form').reset();
+  btn.disabled = false;
+  btn.textContent = 'Post Wish';
+  closeWishModal();
+  showToast('Wish posted for Zaul!', '💌');
+  loadWishes();
+});
+
+// Live updates: other people's wishes appear automatically
+if (sbClient) {
+  sbClient
+    .channel('wishes-live')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'wishes' }, () => loadWishes())
+    .subscribe();
+}
 
     /* ============================================================
        6. LEADERBOARD (Supabase + localStorage fallback)
@@ -1240,91 +1218,40 @@
     ];
 
     async function fetchScores() {
-      if (sbClient) {
-        try {
-          const { data, error } = await sbClient
-            .from('scores')
-            .select('*')
-            .order('score', { ascending: false })
-            .limit(100);
-          if (!error && data && data.length > 0) return data;
-        } catch (e) {
-          console.warn(e);
-        }
-      }
-      const stored = localStorage.getItem(SCORES_KEY);
-      if (!stored) {
-        localStorage.setItem(SCORES_KEY, JSON.stringify(DEFAULT_SCORES));
-        return DEFAULT_SCORES;
-      }
-      return JSON.parse(stored);
-    }
+  if (sbClient) {
+    const { data, error } = await sbClient
+      .from('scores')
+      .select('*')
+      .order('score', { ascending: false })
+      .limit(200);
+    if (!error) return data || [];
+    console.warn(error);
+  }
+  try {
+    const stored = localStorage.getItem(SCORES_KEY);
+    if (stored) return JSON.parse(stored);
+    localStorage.setItem(SCORES_KEY, JSON.stringify(DEFAULT_SCORES));
+  } catch {}
+  return DEFAULT_SCORES;
+}
 
-    async function saveScore(game, score) {
-      if (score <= 0) return;
-      const inputName = document.getElementById('player-name-input').value.trim();
-      const playerName = inputName || 'Guest Miner';
-      localStorage.setItem('mc_player_name', playerName);
+async function saveScore(game, score) {
+  if (score <= 0) return;
+  const playerName = document.getElementById('player-name-input').value.trim() || 'Guest Miner';
+  try { localStorage.setItem('mc_player_name', playerName); } catch {}
 
-      if (sbClient) {
-        try {
-          await sbClient.from('scores').insert([{ game, player_name: playerName, score }]);
-        } catch (e) {
-          console.warn(e);
-        }
-      }
-
-      const scores = JSON.parse(localStorage.getItem(SCORES_KEY) || JSON.stringify(DEFAULT_SCORES));
-      scores.push({ game, player_name: playerName, score });
-      localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
-      updateLeaderboardUI();
-      showToast(`Score ${score} saved for ${playerName}!`, '🏆');
-    }
-
-    async function updateLeaderboardUI() {
-      const scores = await fetchScores();
-      ['elytra', 'creeper', 'diamond'].forEach(game => {
-        const top3 = scores
-          .filter(s => s.game === game)
-          .sort((a, b) => b.score - a.score)
-          .slice(0, 3);
-        const container = document.getElementById(`lb-top-${game}`);
-        container.innerHTML = top3.map((row, idx) => `
-          <div class="flex items-center justify-between bg-[#141418] border border-gray-700 px-3 py-2">
-            <span class="truncate">
-              <strong class="text-[#facc15] mr-1">#${idx + 1}</strong> ${escapeHtml(row.player_name)}
-            </span>
-            <span class="font-pixel text-[10px] text-[#4dd0e1]">${row.score}</span>
-          </div>
-        `).join('') || '<div class="text-xs text-gray-400">No scores yet!</div>';
-      });
-    }
-
-    async function openLeaderboardModal() {
-      const m = document.getElementById('lb-modal');
-      m.classList.remove('hidden');
-      m.classList.add('flex');
-      renderModalLeaderboard(activeGame);
-    }
-    function closeLeaderboardModal() {
-      const m = document.getElementById('lb-modal');
-      m.classList.add('hidden');
-      m.classList.remove('flex');
-    }
-    async function renderModalLeaderboard(game) {
-      const scores = await fetchScores();
-      const filtered = scores
-        .filter(s => s.game === game)
-        .sort((a, b) => b.score - a.score)
-        .slice(0, 15);
-      const list = document.getElementById('lb-modal-list');
-      list.innerHTML = filtered.map((row, idx) => `
-        <div class="flex items-center justify-between bg-[#141418] border border-gray-700 px-4 py-2.5 text-sm">
-          <span><strong class="text-[#facc15] mr-2">#${idx + 1}</strong> ${escapeHtml(row.player_name)}</span>
-          <span class="font-pixel text-[11px] text-[#4dd0e1]">${row.score}</span>
-        </div>
-      `).join('') || '<div class="text-sm text-gray-400">No scores recorded yet.</div>';
-    }
+  if (sbClient) {
+    const { error } = await sbClient.from('scores').insert([{ game, player_name: playerName, score }]);
+    if (error) { console.warn(error); showToast('Score not saved online', '⚠️'); return; }
+  } else {
+    let scores = DEFAULT_SCORES;
+    try { scores = JSON.parse(localStorage.getItem(SCORES_KEY) || JSON.stringify(DEFAULT_SCORES)); } catch {}
+    scores.push({ game, player_name: playerName, score });
+    try { localStorage.setItem(SCORES_KEY, JSON.stringify(scores)); } catch {}
+  }
+  updateLeaderboardUI();
+  showToast(`Score ${score} saved for ${playerName}!`, '🏆');
+}
 
     /* ============================================================
        7. THREE PLAYABLE MINI-GAMES (Responsive HTML5 Canvas)
