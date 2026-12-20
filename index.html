@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Zaul's Special Day</title>
+<link rel="preload" href="faruma.ttf" as="font" type="font/ttf" crossorigin>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thaana:wght@400;700&family=Press+Start+2P&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* Dhivehi font: put faruma.ttf (and optionally faruma.woff2) next to index.html */
-@font-face{font-family:'Faruma';src:url('faruma.woff2') format('woff2'),url('faruma.ttf') format('truetype');font-display:swap;unicode-range:U+0780-07BF,U+FDF2,U+060C,U+061B,U+061F}
+@font-face{font-family:'Faruma';src:url('faruma.woff2') format('woff2'),url('faruma.ttf') format('truetype'),url('Faruma.ttf') format('truetype'),url('fonts/faruma.ttf') format('truetype'),url('faruma.otf') format('opentype');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0600-06FF,U+0780-07BF,U+FDF2,U+FDFD}
+.i{width:1em;height:1em;vertical-align:-.14em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}.i.f{fill:currentColor}
 :root{--g:#5ec23a;--gd:#2f7d1c;--dirt:#7a5230;--sky:#4fc3f7;--gold:#ffd23f;--pink:#ff6fb5;--red:#ff4d4d;--ink:#1b1330;--card:#2a1f4a}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
@@ -18,7 +20,7 @@ section{max-width:1080px;margin:0 auto;padding:56px 16px}
 h2{font-family:'Press Start 2P',monospace;font-size:clamp(16px,3.6vw,26px);text-align:center;margin-bottom:10px;text-shadow:0 4px 0 #0006}
 .sub{text-align:center;opacity:.9;margin-bottom:22px}
 .panel{background:var(--card);border:4px solid var(--ink);border-radius:6px;box-shadow:inset 4px 4px 0 #fff2,inset -4px -4px 0 #0005,0 8px 0 #0005;padding:20px}
-.btn{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--ink);background:var(--g);border:3px solid var(--ink);padding:14px 18px;cursor:pointer;box-shadow:inset 3px 3px 0 #fff6,inset -3px -3px 0 #0003,0 5px 0 var(--ink);transition:transform .08s;text-decoration:none;display:inline-block;margin:6px}
+.btn{font-family:'Press Start 2P',monospace;font-size:11px;color:var(--ink);background:var(--g);border:3px solid var(--ink);padding:14px 18px;cursor:pointer;box-shadow:inset 3px 3px 0 #fff6,inset -3px -3px 0 #0003,0 5px 0 var(--ink);transition:transform .08s;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:6px}
 .btn:hover{transform:translateY(-2px) rotate(-1deg)}.btn:active{transform:translateY(4px);box-shadow:inset 3px 3px 0 #fff6,0 1px 0 var(--ink)}
 .btn.y{background:var(--gold)}.btn.b{background:var(--sky)}.btn.p{background:var(--pink)}.btn.s{background:#cfcfe0}
 .btn:focus-visible,input:focus-visible,textarea:focus-visible{outline:4px solid #fff}
@@ -34,7 +36,8 @@ nav a{color:#fff;text-decoration:none;font-family:'Press Start 2P',monospace;fon
 .cd{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:24px 0}
 .cd div{background:var(--ink);color:#fff;border:4px solid #000;padding:10px 8px;min-width:76px;border-radius:6px}
 .cd b{display:block;font-family:'Press Start 2P',monospace;font-size:22px;color:var(--gold)}
-.fl{position:absolute;font-size:38px;animation:bob 3s ease-in-out infinite;user-select:none;pointer-events:none}
+.fl{position:absolute;font-size:44px;line-height:1;color:#fff;animation:bob 3s ease-in-out infinite;user-select:none;pointer-events:none}
+.fl svg{stroke-width:2.2;filter:drop-shadow(0 4px 0 #1b1330)}.fl:nth-child(2){color:#4dd0e1}.fl:nth-child(3){color:#ff6fb5}.fl:nth-child(4){color:#ffd23f}.fl:nth-child(5){color:#ff6b6b}.fl:nth-child(6){color:#7cf05a}
 .ground{position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,var(--g) 0 32px,#4aa82c 32px 64px);border-top:8px solid var(--gd);box-shadow:0 18px 0 var(--dirt)}
 /* photo strips */
 #photos{max-width:none;padding:30px 0 50px;background:var(--ink);border-block:6px solid #000}
@@ -75,7 +78,7 @@ input,textarea{width:100%;background:#120c24;color:#fff;border:3px solid #000;pa
 .themes button{border:3px solid;color:#fff;padding:8px 4px;font:inherit;font-size:12px;cursor:pointer;border-radius:4px}
 .themes button.on{outline:4px solid #fff}
 /* games */
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.tabs .btn{margin:0;padding:12px 4px;font-size:9px;background:#cfcfe0}.tabs .btn.on{background:var(--g)}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}.tabs .btn{margin:0;padding:12px 4px;font-size:9px;flex-wrap:wrap;gap:5px;background:#cfcfe0}.tabs .btn.on{background:var(--g)}
 .stage{position:relative;height:360px;border:4px solid #000;overflow:hidden;background:#0e1726}
 canvas{width:100%;height:100%;display:block;touch-action:none}
 .ov{position:absolute;inset:0;background:#1b1330cc;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14px}
@@ -87,41 +90,42 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .grid3 .panel{text-align:center}
 .grid3 h3{font-family:'Press Start 2P',monospace;font-size:12px;color:var(--g);margin:8px 0}
-.big{font-size:36px}
+.big{font-size:40px;color:var(--gold);line-height:1;margin-bottom:6px}.grid3 .panel:nth-child(2) .big{color:var(--g)}
 .chest{background:var(--dirt);border-top:14px solid var(--g);text-align:center}
 footer.f{background:#000;border-top:8px solid var(--g);text-align:center;padding:26px 14px;font-family:'Press Start 2P',monospace;font-size:10px;color:var(--g)}
 #toast{position:fixed;bottom:18px;left:50%;transform:translate(-50%,30px);opacity:0;transition:.25s;background:var(--card);border:4px solid #000;padding:12px 16px;z-index:200;max-width:92vw;pointer-events:none}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-.conf{position:fixed;top:-40px;z-index:150;font-size:28px;pointer-events:none;animation:fall linear forwards}
+.conf{position:fixed;top:-40px;z-index:150;width:12px;height:12px;border:2px solid #1b1330;pointer-events:none;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
 @media(prefers-reduced-motion:reduce){.track{animation-duration:200s}.badge,.fl{animation:none}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></symbol><symbol id="i-mail" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m22 7-10 6L2 7"/></symbol><symbol id="i-gift" viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M19 12v9H5v-9M7.5 8a2.5 2.5 0 0 1 0-5C11 3 12 8 12 8s1-5 4.5-5a2.5 2.5 0 0 1 0 5"/></symbol><symbol id="i-party" viewBox="0 0 24 24"><path d="m4 20 4-12 8 8z"/><path d="M14 4v2M19 9h2M17 5l1.5-1.5M20 14l1.5 1M10 5h.01"/></symbol><symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/></symbol><symbol id="i-camera" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></symbol><symbol id="i-gamepad" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="5"/><path d="M7 10v4M5 12h4M16 11h.01M19 13h.01"/></symbol><symbol id="i-map" viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13S3 17 3 10a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol><symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol><symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><path d="m12 2 3.1 6.3 6.9 1-5 4.8 1.2 6.9L12 17.8 5.8 21 7 14.1 2 9.3l6.9-1z"/></symbol><symbol id="i-send" viewBox="0 0 24 24"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></symbol><symbol id="i-zap" viewBox="0 0 24 24"><path d="M13 2 3 14h9l-1 8 10-12h-9z"/></symbol><symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M11 3 8 9l4 13 4-13-3-6M2 9h20"/></symbol><symbol id="i-bomb" viewBox="0 0 24 24"><circle cx="11" cy="14" r="7"/><path d="m14.5 7.5 3.5-3.5M17 3l4 4M8 12a3 3 0 0 1 3-3"/></symbol><symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol><symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></symbol><symbol id="i-cake" viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1M2 21h20M7 8v3M12 8v3M17 8v3M7 4h.01M12 4h.01M17 4h.01"/></symbol><symbol id="i-cube" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z"/><path d="M3.3 7 12 12l8.7-5M12 22V12"/></symbol><symbol id="i-leaf" viewBox="0 0 24 24"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6C9.5 14.5 12 13 13 12"/></symbol><symbol id="i-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol><symbol id="i-flower" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><circle cx="12" cy="5.5" r="2.5"/><circle cx="12" cy="18.5" r="2.5"/><circle cx="5.5" cy="12" r="2.5"/><circle cx="18.5" cy="12" r="2.5"/></symbol></svg>
 
 <nav>
 <a href="#home">Home</a><a href="#photos">Photos</a><a href="#about">Zaul</a><a href="#wishes">Wishes</a><a href="#games">Games</a><a href="#plan">Plan</a><a href="#gift">Gift</a>
 </nav>
 
 <section id="home">
-<span class="fl" style="left:6%;top:50px">🧱</span><span class="fl" style="right:8%;top:70px;animation-delay:-1s">💎</span>
-<span class="fl" style="left:14%;top:250px;animation-delay:-2s">🎈</span><span class="fl" style="right:14%;top:260px;animation-delay:-.5s">⭐</span>
-<span class="fl" style="left:3%;bottom:90px;animation-delay:-1.5s">🐷</span><span class="fl" style="right:4%;bottom:90px;animation-delay:-2.2s">🎉</span>
-<span class="badge">❤❤❤ NEW LEVEL UNLOCKED! ❤❤❤</span>
+<span class="fl" style="left:6%;top:50px"><svg class="i "><use href="#i-cube"/></svg></span><span class="fl" style="right:8%;top:70px;animation-delay:-1s"><svg class="i "><use href="#i-gem"/></svg></span>
+<span class="fl" style="left:14%;top:250px;animation-delay:-2s"><svg class="i "><use href="#i-sparkle"/></svg></span><span class="fl" style="right:14%;top:260px;animation-delay:-.5s"><svg class="i "><use href="#i-star"/></svg></span>
+<span class="fl" style="left:3%;bottom:90px;animation-delay:-1.5s"><svg class="i "><use href="#i-heart"/></svg></span><span class="fl" style="right:4%;bottom:90px;animation-delay:-2.2s"><svg class="i "><use href="#i-party"/></svg></span>
+<span class="badge"><svg class="i f" style="color:#ff5a5f"><use href="#i-heart"/></svg><svg class="i f" style="color:#ff5a5f"><use href="#i-heart"/></svg><svg class="i f" style="color:#ff5a5f"><use href="#i-heart"/></svg> NEW LEVEL UNLOCKED! <svg class="i f" style="color:#ff5a5f"><use href="#i-heart"/></svg><svg class="i f" style="color:#ff5a5f"><use href="#i-heart"/></svg><svg class="i f" style="color:#ff5a5f"><use href="#i-heart"/></svg></span>
 <h1 id="hTitle">Zaul's Special Day!</h1>
 <p class="lead">Level up! Join us as we celebrate Zaul Hussain Saamir's big milestone with courage, faith and lots of joy.</p>
-<div class="badge" style="animation-delay:-1s">📅 <span id="hDate"></span></div>
+<div class="badge" style="animation-delay:-1s"><svg class="i "><use href="#i-calendar"/></svg> <span id="hDate"></span></div>
 <div class="cd">
 <div><b id="cd">00</b>DAYS</div><div><b id="ch">00</b>HRS</div><div><b id="cm">00</b>MIN</div><div><b id="cs">00</b>SEC</div>
 </div>
-<button class="btn p" onclick="openM('wishM')">💌 Send a Wish</button>
-<button class="btn y" onclick="openM('giftM')">🎁 Send a Gift</button>
-<button class="btn b" onclick="confetti()">🎉 Pop Confetti!</button>
+<button class="btn p" onclick="openM('wishM')"><svg class="i "><use href="#i-mail"/></svg> Send a Wish</button>
+<button class="btn y" onclick="openM('giftM')"><svg class="i "><use href="#i-gift"/></svg> Send a Gift</button>
+<button class="btn b" onclick="confetti()"><svg class="i "><use href="#i-party"/></svg> Pop Confetti!</button>
 <div class="ground"></div>
 </section>
 
 <section id="photos">
-<h2>Zaul's Photo Parade 📸</h2>
+<h2>Zaul's Photo Parade <svg class="i "><use href="#i-camera"/></svg></h2>
 <p class="sub">Tap any photo to see it big!</p>
 <div class="row"><div class="track" id="r1"></div></div>
 <div class="row rev"><div class="track" id="r2"></div></div>
@@ -134,60 +138,60 @@ footer.f{background:#000;border-top:8px solid var(--g);text-align:center;padding
 <div>
 <h3 class="px" style="color:var(--g);font-size:17px;margin-bottom:12px" id="aName"></h3>
 <p style="font-size:18px;margin-bottom:12px">Curious, kind, and always ready for a new Minecraft build! Whether he is exploring caves, playing football, or making everyone laugh at home, our 8-year-old hero brings endless light into our lives.</p>
-<div class="tags"><span style="background:#a6eb7a">★ Little Explorer</span><span style="background:#ffd23f">☀ Bright Smile</span><span style="background:#ff8fb3">♡ Big Heart</span><span class="px" style="background:#fff;font-size:10px" id="aAge"></span></div>
+<div class="tags"><span style="background:#a6eb7a"><svg class="i "><use href="#i-star"/></svg> Little Explorer</span><span style="background:#ffd23f"><svg class="i "><use href="#i-sparkle"/></svg> Bright Smile</span><span style="background:#ff8fb3"><svg class="i "><use href="#i-heart"/></svg> Big Heart</span><span class="px" style="background:#fff;font-size:10px" id="aAge"></span></div>
 </div></div>
 </section>
 
 <section id="wishes">
-<h2>Wishes for Zaul 💌</h2>
+<h2>Wishes for Zaul <svg class="i "><use href="#i-mail"/></svg></h2>
 <p class="sub">Leave a blessing in English or Dhivehi (ދިވެހި). Everyone can see it!</p>
-<div style="text-align:center;margin-bottom:22px"><button class="btn" onclick="openM('wishM')">✍️ Write a Wish</button></div>
+<div style="text-align:center;margin-bottom:22px"><button class="btn" onclick="openM('wishM')"><svg class="i "><use href="#i-pen"/></svg> Write a Wish</button></div>
 <div id="wgrid"></div>
 </section>
 
 <section id="games">
-<h2>Game World 🎮</h2>
+<h2>Game World <svg class="i "><use href="#i-gamepad"/></svg></h2>
 <p class="sub">Play 3 mini games and get on the leaderboard!</p>
 <div class="panel" style="margin-bottom:16px;display:flex;gap:10px;align-items:center;flex-wrap:wrap">
 <span class="px" style="font-size:10px;color:var(--gold)">PLAYER:</span>
 <input id="pname" maxlength="20" placeholder="Your name" style="flex:1;min-width:150px">
-<button class="btn y" style="margin:0" onclick="openLB()">🏆 Leaderboard</button>
+<button class="btn y" style="margin:0" onclick="openLB()"><svg class="i "><use href="#i-trophy"/></svg> Leaderboard</button>
 </div>
 <div class="tabs">
-<button class="btn on" id="tab-elytra" onclick="pick('elytra')">🕊️ Elytra Fly</button>
-<button class="btn" id="tab-creeper" onclick="pick('creeper')">💥 Creeper Run</button>
-<button class="btn" id="tab-diamond" onclick="pick('diamond')">💎 Diamond Slice</button>
+<button class="btn on" id="tab-elytra" onclick="pick('elytra')"><svg class="i "><use href="#i-send"/></svg> Elytra Fly</button>
+<button class="btn" id="tab-creeper" onclick="pick('creeper')"><svg class="i "><use href="#i-bomb"/></svg> Creeper Run</button>
+<button class="btn" id="tab-diamond" onclick="pick('diamond')"><svg class="i "><use href="#i-gem"/></svg> Diamond Slice</button>
 </div>
 <div class="panel">
 <div style="display:flex;justify-content:space-between;margin-bottom:10px;gap:10px"><p id="ginst" style="font-size:14px"></p><div class="px" style="font-size:20px;color:var(--gold)" id="gscore">0</div></div>
 <div class="stage"><canvas id="cv"></canvas>
-<div class="ov" id="ov"><h4 class="px" id="ovT" style="color:var(--gold);margin-bottom:10px;font-size:16px"></h4><p id="ovS" style="margin-bottom:14px"></p><button class="btn" onclick="startG()">▶ Start Game</button></div></div>
+<div class="ov" id="ov"><h4 class="px" id="ovT" style="color:var(--gold);margin-bottom:10px;font-size:16px"></h4><p id="ovS" style="margin-bottom:14px"></p><button class="btn" onclick="startG()"><svg class="i f"><use href="#i-play"/></svg> Start Game</button></div></div>
 </div>
 <div class="top3">
-<div class="panel"><h4 class="px" style="font-size:11px;color:var(--g)">🕊️ Elytra Top 3</h4><div id="lb-elytra"></div></div>
-<div class="panel"><h4 class="px" style="font-size:11px;color:var(--sky)">💥 Creeper Top 3</h4><div id="lb-creeper"></div></div>
-<div class="panel"><h4 class="px" style="font-size:11px;color:var(--pink)">💎 Diamond Top 3</h4><div id="lb-diamond"></div></div>
+<div class="panel"><h4 class="px" style="font-size:11px;color:var(--g)"><svg class="i "><use href="#i-send"/></svg> Elytra Top 3</h4><div id="lb-elytra"></div></div>
+<div class="panel"><h4 class="px" style="font-size:11px;color:var(--sky)"><svg class="i "><use href="#i-bomb"/></svg> Creeper Top 3</h4><div id="lb-creeper"></div></div>
+<div class="panel"><h4 class="px" style="font-size:11px;color:var(--pink)"><svg class="i "><use href="#i-gem"/></svg> Diamond Top 3</h4><div id="lb-diamond"></div></div>
 </div>
 </section>
 
 <section id="plan">
-<h2>Celebration Plan 🗺️</h2>
+<h2>Celebration Plan <svg class="i "><use href="#i-map"/></svg></h2>
 <p class="sub">&nbsp;</p>
 <div class="grid3">
-<div class="panel"><div class="big">🧁</div><h3>Get Ready</h3><p class="px" style="font-size:10px;color:var(--gold)">Tue, Dec 22</p><p>Prayers, hugs and Minecraft treats before the big day.</p></div>
-<div class="panel" style="border-color:var(--g)"><div class="big">⭐</div><h3>The Big Day</h3><p class="px" style="font-size:10px;color:var(--gold)">Wed, Dec 23</p><p>Morning procedure, then rest, family prayers and warm smiles.</p></div>
-<div class="panel"><div class="big">🏠</div><h3>Cozy Recovery</h3><p class="px" style="font-size:10px;color:var(--gold)">Dec 24 – 27</p><p>Visitors are welcome during visiting hours. Come say hello!</p></div>
+<div class="panel"><div class="big"><svg class="i "><use href="#i-cake"/></svg></div><h3>Get Ready</h3><p class="px" style="font-size:10px;color:var(--gold)">Tue, Dec 22</p><p>Prayers, hugs and Minecraft treats before the big day.</p></div>
+<div class="panel" style="border-color:var(--g)"><div class="big"><svg class="i "><use href="#i-star"/></svg></div><h3>The Big Day</h3><p class="px" style="font-size:10px;color:var(--gold)">Wed, Dec 23</p><p>Morning procedure, then rest, family prayers and warm smiles.</p></div>
+<div class="panel"><div class="big"><svg class="i "><use href="#i-home"/></svg></div><h3>Cozy Recovery</h3><p class="px" style="font-size:10px;color:var(--gold)">Dec 24 – 27</p><p>Visitors are welcome during visiting hours. Come say hello!</p></div>
 </div>
 <div class="grid3" style="margin-top:22px">
-<div class="panel"><div class="big">🕒</div><h3>When to Visit</h3><p id="vHours"></p></div>
-<div class="panel"><div class="big">📍</div><h3>Where</h3><p id="vAddr" style="margin-bottom:10px"></p><a id="vMap" class="btn b" target="_blank" rel="noopener" style="font-size:9px">Open Map</a></div>
-<div class="panel"><div class="big">🤲</div><h3>What to Bring</h3><p>Your lovely selves and heartfelt prayers for our little hero!</p></div>
+<div class="panel"><div class="big"><svg class="i "><use href="#i-clock"/></svg></div><h3>When to Visit</h3><p id="vHours"></p></div>
+<div class="panel"><div class="big"><svg class="i "><use href="#i-pin"/></svg></div><h3>Where</h3><p id="vAddr" style="margin-bottom:10px"></p><a id="vMap" class="btn b" target="_blank" rel="noopener" style="font-size:9px">Open Map</a></div>
+<div class="panel"><div class="big"><svg class="i "><use href="#i-heart"/></svg></div><h3>What to Bring</h3><p>Your lovely selves and heartfelt prayers for our little hero!</p></div>
 </div>
 </section>
 
 <section id="gift">
 <div class="panel chest">
-<div class="big">🎁</div>
+<div class="big"><svg class="i "><use href="#i-gift"/></svg></div>
 <h2 style="margin-top:8px">Want to send a gift?</h2>
 <p style="max-width:560px;margin:0 auto 14px">Your prayers and love are the greatest treasure in our chest! If you wish to send a little gift, open the chest.</p>
 <button class="btn y" onclick="openM('giftM')">Open Gift Chest</button>
@@ -198,26 +202,26 @@ footer.f{background:#000;border-top:8px solid var(--g);text-align:center;padding
 
 <!-- Wish modal -->
 <div class="modal" id="wishM" onclick="if(event.target===this)closeM('wishM')"><div class="panel" style="background:#3a2a1a">
-<button class="btn s x" onclick="closeM('wishM')" aria-label="Close">✕</button>
+<button class="btn s x" onclick="closeM('wishM')" aria-label="Close"><svg class="i "><use href="#i-x"/></svg></button>
 <h3 class="px" style="font-size:14px">Send a Wish for Zaul</h3>
 <form id="wf">
 <label for="wn">Your name</label><input id="wn" required maxlength="40" placeholder="e.g. Aunt Aisha">
 <label>Pick a card style</label><div class="themes" id="themes"></div>
 <label for="wm">Your blessing (English / ދިވެހި)</label><textarea id="wm" rows="3" required maxlength="320" placeholder="Wishing Zaul a speedy recovery and a lifetime of blessings!"></textarea>
 <label>Preview</label>
-<div class="wish t-emerald" id="pv"><p id="pvM">Your blessing will appear here...</p><footer><span id="pvN">Your name</span><span id="pvI">🌲</span></footer></div>
+<div class="wish t-emerald" id="pv"><p id="pvM">Your blessing will appear here...</p><footer><span id="pvN">Your name</span><span id="pvI"><svg class="i "><use href="#i-leaf"/></svg></span></footer></div>
 <div style="display:flex;gap:8px;margin-top:16px"><button type="button" class="btn s" style="flex:1" onclick="closeM('wishM')">Cancel</button><button class="btn" style="flex:1" id="wsend">Post Wish</button></div>
 </form></div></div>
 
 <!-- Gift modal -->
 <div class="modal" id="giftM" onclick="if(event.target===this)closeM('giftM')"><div class="panel chest" style="text-align:left">
-<button class="btn s x" onclick="closeM('giftM')" aria-label="Close">✕</button>
-<h3 class="px" style="font-size:14px;color:var(--gold);margin-bottom:10px">🎁 Send a Gift</h3>
+<button class="btn s x" onclick="closeM('giftM')" aria-label="Close"><svg class="i "><use href="#i-x"/></svg></button>
+<h3 class="px" style="font-size:14px;color:var(--gold);margin-bottom:10px"><svg class="i "><use href="#i-gift"/></svg> Send a Gift</h3>
 <p style="margin-bottom:12px">Thank you for thinking of Zaul! Our bank transfer details:</p>
 <div style="background:#120c24;padding:14px;border:3px solid #000;margin-bottom:14px">
 <label style="margin-top:0">Bank</label><div id="gBank"></div>
 <label>Account name</label><div id="gName"></div>
-<label>Account number</label><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="gNum" style="font-size:22px;color:var(--sky)"></b><button class="btn b" style="margin:0;font-size:9px" onclick="copyNum()">Copy</button></div>
+<label>Account number</label><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b id="gNum" style="font-size:22px;color:var(--sky)"></b><button class="btn b" style="margin:0;font-size:9px" onclick="copyNum()"><svg class="i "><use href="#i-copy"/></svg> Copy</button></div>
 </div>
 <button class="btn" style="width:100%;margin:0" onclick="closeM('giftM')">Close Chest</button>
 </div></div>
@@ -227,8 +231,8 @@ footer.f{background:#000;border-top:8px solid var(--g);text-align:center;padding
 
 <!-- Leaderboard modal -->
 <div class="modal" id="lbM" onclick="if(event.target===this)closeM('lbM')"><div class="panel" style="max-height:85vh;overflow-y:auto">
-<button class="btn s x" onclick="closeM('lbM')" aria-label="Close">✕</button>
-<h3 class="px" style="font-size:14px;color:var(--gold);margin-bottom:12px">🏆 Leaderboard</h3>
+<button class="btn s x" onclick="closeM('lbM')" aria-label="Close"><svg class="i "><use href="#i-x"/></svg></button>
+<h3 class="px" style="font-size:14px;color:var(--gold);margin-bottom:12px"><svg class="i "><use href="#i-trophy"/></svg> Leaderboard</h3>
 <button class="btn" style="font-size:9px" onclick="fullLB('elytra')">Elytra</button><button class="btn b" style="font-size:9px" onclick="fullLB('creeper')">Creeper</button><button class="btn p" style="font-size:9px" onclick="fullLB('diamond')">Diamond</button>
 <div id="lbList"></div></div></div>
 
@@ -247,11 +251,12 @@ const CFG={
 };
 const PHOTOS=[1,2,3,4,5,6,7,8,9].map(n=>({src:n+'.jpg',t:'Zaul photo '+n}));
 const THEMES=[
- {id:'emerald',n:'Emerald',i:'🌲',c:'#5ec23a',b:'#214e2a'},{id:'diamond',n:'Diamond',i:'💎',c:'#4dd0e1',b:'#164454'},
- {id:'nether',n:'Nether',i:'🔥',c:'#ffd23f',b:'#5e3b0f'},{id:'cherry',n:'Cherry',i:'🌸',c:'#f9a8d4',b:'#6b2847'},
- {id:'amethyst',n:'Amethyst',i:'🔮',c:'#c084fc',b:'#3e2559'},{id:'redstone',n:'Redstone',i:'❤️',c:'#ff4d4d',b:'#5e1717'}];
+ {id:'emerald',n:'Emerald',i:'leaf',c:'#5ec23a',b:'#214e2a'},{id:'diamond',n:'Diamond',i:'gem',c:'#4dd0e1',b:'#164454'},
+ {id:'nether',n:'Nether',i:'flame',c:'#ffd23f',b:'#5e3b0f'},{id:'cherry',n:'Cherry',i:'flower',c:'#f9a8d4',b:'#6b2847'},
+ {id:'amethyst',n:'Amethyst',i:'sparkle',c:'#c084fc',b:'#3e2559'},{id:'redstone',n:'Redstone',i:'zap',c:'#ff4d4d',b:'#5e1717'}];
 
 const $=id=>document.getElementById(id);
+const ic=(n,c='')=>`<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let sb=null;
 try{ if(window.supabase) sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY); }catch(e){console.warn('Supabase init failed',e)}
@@ -267,8 +272,8 @@ let tt;function toast(t,ms=2800){const e=$('toast');e.textContent=t;e.classList.
 function openM(id){$(id).classList.add('on');if(id==='wishM')pvUpdate()}
 function closeM(id){$(id).classList.remove('on')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
-function copyNum(){const t=CFG.accNum;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied! ✅'),()=>toast('Please copy it by hand'));else toast('Please copy it by hand')}
-function confetti(){const em=['🎉','⭐','💎','🎈','🧱','🍎','✨','💚'];for(let i=0;i<34;i++){const s=document.createElement('span');s.className='conf';s.textContent=em[i%em.length];s.style.left=Math.random()*100+'vw';s.style.animationDuration=(2+Math.random()*2.5)+'s';s.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),5500)}}
+function copyNum(){const t=CFG.accNum;if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>toast('Copied!'),()=>toast('Please copy it by hand'));else toast('Please copy it by hand')}
+function confetti(){const c=['#5ec23a','#ffd23f','#4dd0e1','#ff6fb5','#ff4d4d','#c084fc'];for(let i=0;i<48;i++){const e=document.createElement('span');e.className='conf';e.style.background=c[i%c.length];e.style.left=Math.random()*100+'vw';e.style.animationDuration=(2+Math.random()*2.5)+'s';e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),5500)}}
 
 /* countdown */
 function tick(){const d=Math.max(0,new Date(CFG.dateISO)-Date.now()),p=n=>String(n).padStart(2,'0');
@@ -288,17 +293,17 @@ buildStrip('r2',PHOTOS.slice().reverse());
 const DEF=[{name:'Aunt Aisha',biome:'emerald',message:'MashaAllah! Wishing Zaul a speedy recovery and a lifetime of happiness!'},{name:'Uncle Hassan',biome:'nether',message:'Congrats on leveling up, Zaul! Save some cake for us!'}];
 let biome='emerald';
 function themeOf(id){return THEMES.find(t=>t.id===id)||THEMES[0]}
-$('themes').innerHTML=THEMES.map(t=>`<button type="button" data-id="${t.id}" style="border-color:${t.c};background:${t.b}">${t.i} ${t.n}</button>`).join('');
+$('themes').innerHTML=THEMES.map(t=>`<button type="button" data-id="${t.id}" style="border-color:${t.c};background:${t.b}">${ic(t.i)} ${t.n}</button>`).join('');
 $('themes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;biome=b.dataset.id;pvUpdate()});
 function pvUpdate(){const t=themeOf(biome);
  document.querySelectorAll('#themes button').forEach(b=>b.classList.toggle('on',b.dataset.id===biome));
  $('pv').className='wish t-'+t.id;$('pvM').textContent=$('wm').value.trim()||'Your blessing will appear here...';
- $('pvN').textContent=$('wn').value.trim()||'Your name';$('pvI').textContent=t.i}
+ $('pvN').textContent=$('wn').value.trim()||'Your name';$('pvI').innerHTML=ic(t.i)}
 $('wn').addEventListener('input',pvUpdate);$('wm').addEventListener('input',pvUpdate);
 
 function renderWishes(list){
   $('wgrid').innerHTML=list.length?list.map(w=>{const t=themeOf(w.biome);
-   return `<div class="wish t-${t.id}"><p dir="auto">${esc(w.message)}</p><footer><span dir="auto">${esc(w.name)}</span><span>${t.i}</span></footer></div>`}).join(''):'<p class="sub" style="grid-column:1/-1">No wishes yet. Be the first!</p>';
+   return `<div class="wish t-${t.id}"><p dir="auto">${esc(w.message)}</p><footer><span dir="auto">${esc(w.name)}</span><span>${ic(t.i)}</span></footer></div>`}).join(''):'<p class="sub" style="grid-column:1/-1">No wishes yet. Be the first!</p>';
 }
 async function loadWishes(){
   if(sb){
@@ -316,7 +321,7 @@ $('wf').addEventListener('submit',async e=>{
     if(!sb)throw new Error('Supabase did not load. Check your internet and refresh.');
     const {error}=await sb.from('wishes').insert({name,biome,message});
     if(error)throw error;
-    $('wf').reset();biome='emerald';closeM('wishM');toast('Wish posted for Zaul! 💌');confetti();loadWishes();
+    $('wf').reset();biome='emerald';closeM('wishM');toast('Wish posted for Zaul!');confetti();loadWishes();
   }catch(err){
     console.error('Insert wish error:',err);
     toast('Could not post: '+(err.message||'unknown error')+(err.hint?' ('+err.hint+')':''),7000);
@@ -337,7 +342,7 @@ async function saveScore(game,score){
   try{localStorage.setItem('mc_name',player_name)}catch{}
   if(sb){const {error}=await sb.from('scores').insert({game,player_name,score});
     if(error){console.error(error);toast('Score not saved: '+error.message,5000);return}}
-  toast('Score '+score+' saved for '+player_name+'! 🏆');lbTop();
+  toast('Score '+score+' saved for '+player_name+'!');lbTop();
 }
 const rows=(l,n)=>l.slice(0,n).map((r,i)=>`<div class="lb"><span>#${i+1} ${esc(r.player_name)}</span><i>${r.score}</i></div>`).join('')||'<div class="lb">No scores yet!</div>';
 async function lbTop(){const s=await getScores();['elytra','creeper','diamond'].forEach(g=>{$('lb-'+g).innerHTML=rows(s.filter(x=>x.game===g).sort((a,b)=>b.score-a.score),3)})}
@@ -403,17 +408,23 @@ function loopC(){
 function slice(x,y){
   for(let i=S.it.length-1;i>=0;i--){const it=S.it[i];
     if(Math.hypot(it.x-x,it.y-y)<36){if(it.t==='tnt')return over();add(it.p);S.it.splice(i,1)}}}
+function drawItem(it){ctx.save();ctx.translate(it.x,it.y);
+  if(it.t==='tnt'){ctx.fillStyle='#e53935';ctx.fillRect(-18,-18,36,36);ctx.fillStyle='#fff';ctx.fillRect(-18,-6,36,12);ctx.fillStyle='#222';ctx.font='bold 9px monospace';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('TNT',0,0)}
+  else if(it.t==='g'){ctx.fillStyle='#ffd23f';ctx.beginPath();ctx.arc(0,3,16,0,7);ctx.fill();ctx.fillStyle='#fff9';ctx.fillRect(-9,-4,5,6);ctx.fillStyle='#5ec23a';ctx.fillRect(1,-19,7,9)}
+  else{ctx.fillStyle='#4dd0e1';ctx.beginPath();ctx.moveTo(-19,-5);ctx.lineTo(-11,-17);ctx.lineTo(11,-17);ctx.lineTo(19,-5);ctx.lineTo(0,19);ctx.closePath();ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke()}
+  ctx.restore()}
 function loopD(){
   if(!run)return;const s=S,W=cv.width,H=cv.height;s.f++;
   ctx.fillStyle='#131624';ctx.fillRect(0,0,W,H);
-  if(s.f%48===0){const r=Math.random();let t='d',i='💎',p=1;
-    if(r<.22){t='tnt';i='🧨';p=0}else if(r>.78){t='g';i='🍎';p=2}
+  if(s.f%48===0){const r=Math.random();let t='d',i=0,p=1;
+    if(r<.22){t='tnt';i=0;p=0}else if(r>.78){t='g';i=0;p=2}
     s.it.push({x:40+Math.random()*(W-80),y:H+20,vx:(Math.random()-.5)*3,vy:-(10+Math.random()*4),t,i,p})}
   ctx.font='34px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
-  for(let i=s.it.length-1;i>=0;i--){const it=s.it[i];it.vy+=.24;it.x+=it.vx;it.y+=it.vy;ctx.fillText(it.i,it.x,it.y);if(it.y>H+50)s.it.splice(i,1)}
+  for(let i=s.it.length-1;i>=0;i--){const it=s.it[i];it.vy+=.24;it.x+=it.vx;it.y+=it.vy;drawItem(it);if(it.y>H+50)s.it.splice(i,1)}
   raf=requestAnimationFrame(loopD)}
 
 /* start */
+if(document.fonts&&document.fonts.load)document.fonts.load('18px Faruma','\u078b\u07a8\u0788\u07ac\u0780\u07a8').then(f=>{if(!f.length)console.warn('Faruma font file was not found. Check the file name and folder.')});
 addEventListener('load',()=>{
   try{const n=localStorage.getItem('mc_name');if(n)$('pname').value=n}catch{}
   loadWishes();lbTop();pick('elytra');size();idle();
